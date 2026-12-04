@@ -1169,5 +1169,6 @@ function state(){const base={t:"state",screen:S.screen,patient:S.patient||"the p
 let last="";function sync(force){if(!R)return;const s=JSON.stringify(state());if(force||s!==last){last=s;R.send(JSON.parse(s));}}
 window.THSRoomHost={sync};addEventListener("pagehide",()=>{if(R)R.send({t:"closed"})});draw();})();
 </script>
+<script src="js/accounts.js" data-area="game"></script>
 </body>
 </html>

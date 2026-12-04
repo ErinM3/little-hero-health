@@ -1,0 +1,58 @@
+The Hero Shift family accounts · how to switch them on (about 45 minutes, a grown-up does this)
+=================================================================================================
+What it is: grown-ups sign in at theheroshift.com/account.html with their email and a
+6-number code (no passwords). Parents add their heroes (nickname + picture + 4-number PIN,
+no kid email) and set daily play time, bedtime, pause, and which parts are allowed, from
+any phone. Heroes sign in on their own device with the family code and their PIN.
+Until you finish these steps the page says "Coming soon" and nothing else changes.
+
+You need: Dad's Cloudflare account, the Zoho account for theheroshift.com, a computer with
+Node.js (nodejs.org), and this "accounts" folder from GitHub.
+
+STEP 1 · ZeptoMail sends the sign-in codes (zeptomail.zoho.com)
+  Zoho Mail's free plan can't send emails from a website, so we use ZeptoMail, Zoho's
+  sending service. It sends from your @theheroshift.com address.
+  a. Sign in with the Zoho account that owns theheroshift.com → open ZeptoMail.
+  b. Add domain → theheroshift.com. ZeptoMail shows 2 DNS records (DKIM and a CNAME).
+     Add them in the place your DNS lives (Cloudflare → theheroshift.com → DNS → Add record).
+     Keep the existing Zoho Mail records as they are. Click Verify in ZeptoMail.
+  c. Mail Agents → the agent → SMTP/API → copy the "Send Mail token" (Zoho-enczapikey ...).
+     Keep it private.
+  d. Your first 10,000 emails are free for 1 month. After that it's about $2.50 for each
+     10,000 emails (credits last 6 months). Your account is reviewed before it sends a lot.
+
+STEP 2 · Make the accounts service (in a terminal, inside the accounts folder)
+     npx wrangler login
+     npx wrangler d1 create ths-accounts
+  Copy the database_id it prints into wrangler.toml (replace PASTE-THE-DATABASE-ID-HERE).
+     npx wrangler d1 execute ths-accounts --remote --file=schema.sql
+     npx wrangler secret put SESSION_SECRET      (paste a long random password, 40+ letters/numbers)
+     npx wrangler secret put ZEPTO_TOKEN         (paste the Send Mail token from 1c)
+     npx wrangler deploy
+  It prints an address like  https://ths-accounts.YOUR-ACCOUNT.workers.dev
+  Open it: it should say "The Hero Shift accounts are running."
+
+STEP 3 · Switch on the website
+  In site/js/accounts.js change
+     const ACCOUNTS_URL="";
+  to
+     const ACCOUNTS_URL="https://ths-accounts.YOUR-ACCOUNT.workers.dev";
+  Commit to main (or ask Claude to). The site updates in about a minute.
+
+STEP 4 · Test it
+  a. theheroshift.com/account.html → I'm a grown-up → your email → type the code from the email.
+  b. Make your family, add a hero, tick the parent box.
+  c. On another phone: account.html → I'm a hero → family code → name → PIN.
+  d. Tap "Pause play now" on the parent phone. On the kid phone, open the game: it says
+     "Play is paused".
+
+Before you share it with other families
+  - Put a privacy policy page on the site (Claude can draft one for you to check).
+  - US law (COPPA) has rules for apps used by children under 13. Parents add kids, we
+    collect no kid email or real name, and parents can delete everything. Have someone
+    who knows the rules look it over before you invite other families.
+  - Good to know: these rules work on The Hero Shift website. A kid could get round them by
+    using a different browser or clearing the browser. Google Family Link controls the whole
+    device, so it's stronger for that.
+
+Never put SESSION_SECRET or the ZeptoMail token in GitHub, Discord, Notion or a chat.
