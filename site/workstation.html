@@ -1382,5 +1382,6 @@ const hashTab=()=>{const h=location.hash.slice(1);if(h==="hospital"||h==="join")
 resetSim();let m0="kid";try{m0=localStorage.getItem("lhh-ws-mode")||"kid"}catch(e){}if(m0==="pro"&&window.THSFamily&&!window.THSFamily.allowed("advanced"))m0="kid";setMode(m0);render();
 if(HS.pendingKey&&me())hAct("checkkey",{dataset:{}}).catch(()=>{});
 </script>
+<script src="js/accounts.js" data-area="workstation"></script>
 </body>
 </html>
