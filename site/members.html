@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="js/accounts-config.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Members admin · The Hero Shift</title>
+<meta name="description" content="The Hero Shift: the in-real-life hospital role-play game.">
+<link rel="icon" type="image/png" href="brand/favicon-32.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon-180.png">
+<meta property="og:image" content="brand/discord-banner-960x540.png">
+<style>html{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+#lhbar{position:sticky;top:0;z-index:80;background:#0A2A6B;border-bottom:3px solid #FFD21F;font-family:"Baloo 2","Atkinson Hyperlegible",system-ui,sans-serif;color:#fff}
+#lhbar *{box-sizing:border-box}
+#lhbar .pn a .i img{width:30px;height:30px;display:block}
+#lhbar .home img{width:38px;height:38px;flex:none}
+
+#lhbar .in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:6px 14px;min-height:56px}
+#lhbar .home{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;margin-right:auto;border-radius:10px;padding:2px 6px 2px 0}
+#lhbar .home svg{width:38px;height:38px;flex:none}
+#lhbar .home b{font-weight:800;font-size:1.25rem;line-height:1;color:#FFD21F;white-space:nowrap}
+#lhbar .home small{display:block;font:700 .58rem "Atkinson Hyperlegible",system-ui;letter-spacing:.3em;color:#fff;margin-top:2px}
+#lhbar .grp{position:relative}
+#lhbar .gb{display:flex;align-items:center;gap:6px;background:none;border:2px solid transparent;color:#fff;font:700 1rem "Baloo 2",system-ui;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#lhbar .gb:hover{background:#1756C2}
+#lhbar .gb[aria-expanded="true"],#lhbar .grp.cur>.gb{border-color:#FFD21F}
+#lhbar .gb[aria-expanded="true"]{background:#FFD21F;color:#0A2A6B}
+#lhbar .gb .car{font-size:.7em;opacity:.8}
+#lhbar .pn{position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:#0A2A6B;border:3px solid #FFD21F;border-radius:18px;padding:8px;min-width:280px;box-shadow:0 18px 40px rgba(0,0,0,.35);display:grid;gap:2px}
+#lhbar .pn[hidden]{display:none}
+#lhbar .pn a{display:grid;grid-template-columns:34px 1fr;gap:0 10px;align-items:center;text-decoration:none;color:#0A2A6B;padding:8px 10px;border-radius:12px}
+#lhbar .pn a:hover,#lhbar .pn a:focus-visible{background:#E6F0FA;outline:none}
+#lhbar .pn a[aria-current="page"]{background:#FFF7D1}
+#lhbar .pn a .i{grid-row:span 2;font-size:1.5rem;text-align:center}
+#lhbar .pn a b{font:700 1rem "Baloo 2",system-ui;line-height:1.1}
+#lhbar .pn a span{font:400 .82rem "Atkinson Hyperlegible",system-ui;color:#3D5A80}
+#lhbar .lock{color:#CFE2FF;text-decoration:none;font-size:1.05rem;padding:6px 8px;border-radius:999px}
+#lhbar .lock:hover{background:#1756C2;color:#fff}
+#lhbar .menu{display:none}
+#lhbar a:focus-visible,#lhbar button:focus-visible{outline:3px solid #FFD21F;outline-offset:2px}
+@media (max-width:760px){
+ #lhbar .grp{display:none}
+ #lhbar .menu{display:flex}
+ #lhbar.open .grp{display:block;position:static;width:100%}
+ #lhbar.open .in{flex-wrap:wrap}
+ #lhbar.open .grp>.gb{display:none}
+ #lhbar .home{order:0}#lhbar .lock{order:1}#lhbar .menu{order:2}#lhbar .grp{order:3}
+ #lhbar.open .pn{position:static;display:grid!important;box-shadow:none;margin:4px 0;min-width:0}
+ #lhbar.open .pn::before{content:attr(data-t);font:800 .8rem "Baloo 2",system-ui;letter-spacing:.08em;text-transform:uppercase;color:#1F5FAD;padding:2px 10px}
+ #lhbar .home b{font-size:1.1rem}
+}
+</style>
+<header id="lhbar" aria-label="The Hero Shift menu"><div class="in">
+ <a class="home" href="index.html" aria-label="The Hero Shift home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+ <path d="M30 40 C12 56 10 84 20 104 C28 94 36 90 46 90 Z" fill="#1F5FAD" stroke="#0A2A6B" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M90 40 C108 56 110 84 100 104 C92 94 84 90 74 90 Z" fill="#1F5FAD" stroke="#0A2A6B" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M60 10 L96 22 V54 C96 80 80 98 60 108 C40 98 24 80 24 54 V22 Z" fill="#FFD21F" stroke="#0A2A6B" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M60 18 L88 27.5 V54 C88 75 76 89 60 98" fill="none" stroke="#FFF3B0" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+ <path d="M51 34 H69 V49 H84 V67 H69 V82 H51 V67 H36 V49 H51 Z" fill="#1F5FAD" stroke="#0A2A6B" stroke-width="4.5" stroke-linejoin="round"/>
+ <path d="M55 38 H65" stroke="#5AAEFF" stroke-width="3" stroke-linecap="round"/>
+ <path d="M101 6 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#FFD21F" stroke="#0A2A6B" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>
+<span><b>The Hero Shift</b><small>HOSPITAL GAME</small></span></a>
+ <div class="grp" data-g="play"><button class="gb" aria-expanded="false" aria-controls="lhp-play">🎮 Play <span class="car" aria-hidden="true">▾</span></button>
+  <div class="pn" id="lhp-play" data-t="Play" hidden>
+   <a href="index.html#play" data-p="index"><span class="i"><img src="brand/logos/lhh-play-icon.svg" alt=""></span><b>Play the game</b><span>Run a hospital shift with friends</span></a>
+   <a href="index.html#videos" data-p="videos"><span class="i"><img src="brand/logos/lhh-videos-icon.svg" alt=""></span><b>How-to videos</b><span>Learn to play in 2 minutes</span></a>
+   <a href="games.html" data-p="games"><span class="i"><img src="brand/logos/lhh-puzzle-icon.svg" alt=""></span><b>Puzzle Lab</b><span>Hospital problem-solving games for every age</span></a>
+   <a href="biscuit.html" data-p="biscuit"><span class="i"><img src="brand/logos/lhh-biscuit-icon.svg" alt=""></span><b>Talk to Biscuit</b><span>Biscuit the Bear tells you how he feels</span></a>
+   <a href="heroes.html" data-p="heroes"><span class="i"><img src="brand/logos/lhh-heroes-icon.svg" alt=""></span><b>Hero groups</b><span>Find your group, ages 5 to 18</span></a>
+   <a href="teen.html" data-p="teen"><span class="i"><img src="brand/logos/lhh-teen-icon.svg" alt=""></span><b>Teen Heroes HQ</b><span>Real hospital shifts for ages 12 to 18</span></a>
+   <a href="workstation.html" data-p="workstation"><span class="i"><img src="brand/logos/lhh-hospital-workspace-icon.svg" alt=""></span><b>Hospital Workstation</b><span>Beds, charts, medicine and surgery</span></a>
+   <a href="workstation.html#hospital" data-p="hospital"><span class="i"><img src="brand/logos/lhh-hospital-icon.svg" alt=""></span><b>My Hospital &amp; keys</b><span>Build a hospital, invite your team</span></a>
+  </div></div>
+ <div class="grp" data-g="grown"><button class="gb" aria-expanded="false" aria-controls="lhp-grown">🏫 Families &amp; schools <span class="car" aria-hidden="true">▾</span></button>
+  <div class="pn" id="lhp-grown" data-t="Families &amp; schools" hidden>
+   <a href="parent.html" data-p="parent"><span class="i"><img src="brand/logos/lhh-parent-icon.svg" alt=""></span><b>Parent Portal</b><span>Play rules, and control play from your phone</span></a>
+   <a href="events.html" data-p="events"><span class="i"><img src="brand/logos/lhh-events-icon.svg" alt=""></span><b>Events &amp; tickets</b><span>Camps, test days and hospital adventures</span></a>
+   <a href="index.html#shop" data-p="shop"><span class="i"><img src="brand/logos/lhh-hero-box-icon.svg" alt=""></span><b>Get the Hero Box</b><span>Real kits, or use what's at home</span></a>
+   <a href="camp.html" data-p="camp"><span class="i"><img src="brand/logos/lhh-camps-icon.svg" alt=""></span><b>Camp HQ</b><span>For camps, schools and teachers</span></a>
+   <a href="pitch.html" data-p="pitch"><span class="i"><img src="brand/logos/lhh-about-icon.svg" alt=""></span><b>About The Hero Shift</b><span>Ages, jobs, levels and safety rules</span></a>
+  </div></div>
+ <div class="grp" data-g="comm"><button class="gb" aria-expanded="false" aria-controls="lhp-comm">💬 Community <span class="car" aria-hidden="true">▾</span></button>
+  <div class="pn" id="lhp-comm" data-t="Community" hidden>
+   <a href="community.html" data-p="community"><span class="i"><img src="brand/logos/lhh-discord-icon.svg" alt=""></span><b>Discord</b><span>Chat with heroes 13 and up</span></a>
+   <a href="roblox.html" data-p="roblox"><span class="i"><img src="brand/logos/lhh-roblox-servers-icon.svg" alt=""></span><b>Roblox servers</b><span>Play together on Maple Hospital</span></a>
+  </div></div>
+ <a class="lock" href="admin.html" title="Admin sign-in" aria-label="Admin sign-in">🔒</a>
+ <button class="gb menu" aria-expanded="false" aria-controls="lhbar">☰ Menu</button>
+</div></header>
+<script>
+(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"],roblox:["roblox-servers","ROBLOX SERVERS"]};
+const pg=(location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index";const s=SUB[pg];const h=document.querySelector("#lhbar .home");if(!s||!h)return;
+const sv=h.querySelector("svg");if(sv){const i=document.createElement("img");i.src="brand/logos/lhh-"+s[0]+"-icon.svg";i.alt="";sv.replaceWith(i);}const sm=h.querySelector("small");if(sm)sm.textContent=s[1];})();
+
+(()=>{const bar=document.getElementById("lhbar");if(!bar)return;const page=(location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index";
+bar.querySelectorAll(".pn a").forEach(a=>{if(a.dataset.p===page){a.setAttribute("aria-current","page");a.closest(".grp").classList.add("cur");}});
+const closeAll=ex=>bar.querySelectorAll(".grp").forEach(g=>{if(g===ex)return;g.querySelector(".gb").setAttribute("aria-expanded","false");g.querySelector(".pn").hidden=true;});
+bar.querySelectorAll(".grp>.gb").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const g=b.parentElement,p=g.querySelector(".pn"),open=p.hidden;closeAll(g);p.hidden=!open;b.setAttribute("aria-expanded",open);if(open)p.querySelector("a").focus({preventScroll:true});}));
+const m=bar.querySelector(".menu");m.addEventListener("click",e=>{e.stopPropagation();const o=!bar.classList.contains("open");bar.classList.toggle("open",o);m.setAttribute("aria-expanded",o);m.textContent=o?"✕ Close":"☰ Menu";});
+bar.querySelectorAll(".pn a").forEach(a=>a.addEventListener("click",()=>{closeAll();bar.classList.remove("open");m.setAttribute("aria-expanded","false");m.textContent="☰ Menu";}));
+document.addEventListener("click",e=>{if(!bar.contains(e.target))closeAll();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const o=bar.querySelector('.gb[aria-expanded="true"]');closeAll();if(o)o.focus();}});})();
+</script>
+<style>nav.toplinks,div.top>nav[aria-label="Pages"],header.top>a[href$=".html"]{display:none!important}.bgtoggle{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: one partnership brief column; a code checker as the live moment; blue stage with yellow highlights, white mode for partners. */
+:root{color-scheme:dark;--bg:#0A2A6B;--panel:#11449F;--well:#061637;--line:#2F72DD;--ink:#FFFFFF;--muted:#BCD6FF;--sun:#FFD21F;--gold:#FFB400;--sky:#5AAEFF;--hl:#FFD21F;--btn:#FFD21F;--btn-ink:#0A2A6B;--btn2:#1756C2;--btn2-ink:#FFFFFF;
+ --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Consolas,Menlo,monospace;--r:20px}
+:root[data-bg="white"]{color-scheme:light;--bg:#F2F4F7;--panel:#FFFFFF;--well:#EEF3F9;--line:#C8D2DE;--ink:#1B2A3A;--muted:#5A6B7E;--sky:#1F5FAD;--hl:#1F5FAD;--btn:#1F5FAD;--btn-ink:#fff;--btn2:#E6F0FA;--btn2-ink:#1F5FAD;--body:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--display:var(--body);--r:6px}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+:root:not([data-bg="white"]) body{background:radial-gradient(circle at 15% 0%,#164FB8 0,transparent 45%),var(--bg);background-color:var(--bg)}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);color:var(--hl)}
+h2{font-size:clamp(1.5rem,3.6vw,2.1rem)}h2 em{font-style:normal;color:var(--hl)}
+h3{font-size:1.15rem}
+p{margin:0;max-width:68ch}
+a{color:var(--hl)}
+.wrap{max-width:1060px;margin:0 auto;padding-inline:16px;padding-block:20px 72px;display:grid;gap:52px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.top nav{display:flex;flex-wrap:wrap;gap:6px}
+.top nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:.88rem;border:2px solid var(--line);border-radius:999px;padding:5px 12px}
+.bgt{display:flex;gap:2px;background:var(--well);border:2px solid var(--sun);border-radius:999px;padding:3px}
+.bgt button{border:0;background:none;color:var(--ink);font-weight:800;font-size:.82rem;padding:4px 12px;border-radius:999px;cursor:pointer}
+.bgt button[aria-pressed="true"]{background:var(--sun);color:#0A2A6B}
+.eyebrow{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--hl)}
+.stack{display:grid;gap:16px}
+.muted{color:var(--muted)}
+.hero{display:grid;gap:18px;padding:clamp(22px,5vw,44px);border-radius:28px;background:linear-gradient(135deg,#1A63DB,#0F3FA0 60%,#0A2A6B);border:3px solid var(--sun);box-shadow:0 10px 0 #061637}
+:root[data-bg="white"] .hero{background:#17324F;border:0;border-radius:6px;box-shadow:none;color:#fff}
+:root[data-bg="white"] .hero h1{color:#FFD21F}
+:root[data-bg="white"] .hero .muted{color:#C9D6E6}
+.x{font-family:var(--display);font-weight:800;color:#fff}
+.note{display:inline-block;background:var(--sun);color:#0A2A6B;font-weight:700;border-radius:12px;padding:8px 14px;max-width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:4px}
+.stat b{font-family:var(--display);font-size:2rem;line-height:1;color:var(--hl);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+:root[data-bg="white"] .card,:root[data-bg="white"] .stat{border-width:1px}
+.card .ic{font-size:1.8rem;width:50px;height:50px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
+:root[data-bg="white"] .card .ic{border-radius:6px;background:#E6F0FA}
+.card b{font-family:var(--display);font-size:1.15rem}
+.checker{background:var(--panel);border:4px solid var(--sun);border-radius:26px;padding:clamp(16px,3vw,26px);display:grid;gap:14px}
+:root[data-bg="white"] .checker{border:1px solid var(--line);border-top:5px solid #1F5FAD;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select,textarea{background:var(--well);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+:root[data-bg="white"] input,:root[data-bg="white"] select,:root[data-bg="white"] textarea{background:#fff;border-width:1px;border-radius:4px}
+#code{font-family:var(--mono);font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;width:min(320px,100%)}
+.btn{border:0;background:var(--btn);color:var(--btn-ink);border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;font-family:var(--display);font-size:1rem}
+.btn.s{background:var(--btn2);color:var(--btn2-ink)}
+:root[data-bg="white"] .btn{border-radius:4px;font-weight:600}
+:root[data-bg="white"] .btn.s{border:1px solid #1F5FAD}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.bgt button:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.result{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--well);border-radius:18px;padding:14px}
+@media (max-width:560px){.result{grid-template-columns:1fr}}
+.qr{background:#fff;border-radius:12px;padding:8px;display:inline-grid}
+.ok{color:var(--hl);font-family:var(--display);font-weight:800;font-size:1.3rem}
+.bad{color:var(--sun);font-weight:700}
+.unl{display:flex;flex-wrap:wrap;gap:6px}
+.unl span{border-radius:999px;padding:3px 12px;font-weight:700;font-size:.85rem;background:var(--sun);color:#0A2A6B}
+.unl span.off{background:transparent;border:2px dashed var(--line);color:var(--muted)}
+.tw{overflow-x:auto;border:2px solid var(--line);border-radius:var(--r);background:var(--panel)}
+:root[data-bg="white"] .tw{border-width:1px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:.93rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);background:var(--sun);color:#0A2A6B;font-weight:700}
+:root[data-bg="white"] th{background:#E9EEF4;color:#1B2A3A;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;list-style:none;padding:0;margin:0;counter-reset:f}
+.flow li{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:4px;counter-increment:f}
+.flow li::before{content:counter(f);width:32px;height:32px;border-radius:50%;background:var(--sun);color:#0A2A6B;display:grid;place-items:center;font-family:var(--display);font-weight:800}
+.check{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.check li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:6px;background:var(--sun);color:#0A2A6B;display:grid;place-items:center;font-weight:800}
+pre{margin:0;background:#061637;color:#E4F0FA;border-radius:16px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.5;border:2px solid var(--line)}
+:root[data-bg="white"] pre{background:#0F2236;border-radius:6px}
+textarea{width:100%;min-height:220px;resize:vertical}
+.sources{font-size:.85rem;display:grid;gap:4px;padding-left:18px;margin:0;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(6,22,55,.7);display:grid;place-items:center;padding:16px}
+.modal>div{background:var(--panel);border:3px solid var(--sun);border-radius:20px;padding:20px;width:min(440px,100%);display:grid;gap:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--sun);color:#0A2A6B;font-weight:800;padding:10px 18px;border-radius:999px;max-width:calc(100% - 32px)}
+
+.code6{font-family:var(--display);font-size:2.2rem;letter-spacing:.3em;text-transform:uppercase;text-align:center;width:min(340px,100%)}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pick{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:4px;justify-items:center;cursor:pointer;font-family:var(--display);font-weight:800;font-size:1.15rem}
+.pick span{font-size:2rem}.pick small{font-family:var(--body);font-weight:400;color:var(--muted);font-size:.9rem}
+.pick:hover,.pick:focus-visible{border-color:var(--sun)}
+.mine{background:var(--panel);border:4px solid var(--line);border-radius:24px;padding:18px;display:grid;gap:12px}
+.mine.turn{border-color:var(--sky);box-shadow:0 0 0 5px rgba(90,174,255,.35)}
+.yt{justify-self:start;background:var(--sun);color:#0A2A6B;font-weight:800;border-radius:999px;padding:3px 12px}
+.st{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--well);border:3px solid var(--line);border-radius:16px;padding:14px;font-weight:700;font-size:1.05rem;cursor:pointer}
+.st .bx{width:30px;height:30px;border-radius:8px;border:3px solid var(--sky);display:grid;place-items:center;flex:none;font-weight:800}
+.st[aria-pressed="true"]{border-color:var(--sun)}.st[aria-pressed="true"] .bx{background:var(--sun);border-color:var(--sun);color:#0A2A6B}
+.talk{background:var(--well);border:3px dashed var(--sky);border-radius:18px;padding:14px;display:grid;gap:8px}
+.wait{text-align:center;padding:30px 10px;display:grid;gap:10px;justify-items:center}
+.big{font-size:3rem}
+.vtog{display:flex;gap:8px;align-items:center;font-weight:700}.vtog input{width:22px;height:22px;accent-color:#FFD21F}
+</style>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed="true"]{background:var(--sun);color:#0A2A6B}
+.tbl{overflow-x:auto;border:3px solid var(--line);border-radius:18px;background:var(--panel)}
+.tbl table{width:100%;border-collapse:collapse;min-width:720px}.tbl th,.tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-family:var(--display);font-size:.9rem;letter-spacing:.04em;color:#0A2A6B;background:var(--sun)}.tbl tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.8rem;background:var(--sun);color:#0A2A6B}.tag.b{background:var(--sky)}.tag.g{background:transparent;color:var(--muted);border:2px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.kpis div{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:14px}.kpis b{display:block;font:800 2rem/1 var(--display);color:var(--sun)}
+textarea.letter{width:100%;min-height:320px;font:1rem/1.5 var(--body);border-radius:14px;padding:12px}
+#printarea{display:none}
+@media print{body>*:not(#printarea){display:none!important}#printarea{display:block}
+ .ltr{page-break-after:always;font:12pt/1.5 Georgia,serif;color:#000;background:#fff;padding:.6in .8in}.ltr:last-child{page-break-after:auto}
+ .ltr .from{font:700 14pt Arial,sans-serif;color:#0A2A6B}.ltr .to{margin:.5in 0 .4in;white-space:pre-line}.ltr .body{white-space:pre-line}}
+</style>
+<div class="wrap">
+<header class="hero"><span class="eyebrow">The Hero Shift team</span><h1>Members admin</h1><p style="font-size:1.1rem">Who our members are, who signed in and when, who's new, and welcome letters.</p></header>
+<main id="app" class="stack" aria-live="polite"></main>
+</div>
+<div id="printarea"></div>
+<script src="js/accounts.js"></script>
+<script>
+(()=>{const app=document.getElementById("app"),A=window.THSAccounts;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt=t=>t?new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}):"—";
+const dd=t=>t?new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"—";
+const toast=t=>{const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);};
+const LETTER=`Dear {first},
+
+Welcome to The Hero Shift! Thank you for joining our hero family.
+
+The Hero Shift is a hospital role-play game where kids suit up as doctors, nurses and more, and heal their patients together. You can play free at theheroshift.com, at home, at camp or on Roblox.
+
+Three things to try this week:
+• Build a squad with your family and turn on Team Play.
+• Visit the Hospital Workstation.
+• Set your heroes' play time in your Family account.
+
+Thank you for being one of our very first members!
+
+Your friend,
+Harry
+Founder & CEO, The Hero Shift`;
+let tab="members",MEM=[],LOG=[],q="",days=30,onlyNew=true,onlyMail=true,letter=(()=>{try{return localStorage.getItem("ths-letter")||LETTER}catch(e){return LETTER}})(),pick=new Set();
+if(!A||!A.on()){app.innerHTML=`<div class="checker wait"><span class="big">🔒</span><h2>Coming soon</h2><p class="muted">Members admin works once family accounts are switched on.</p></div>`;return;}
+if(!A.get("adult")){app.innerHTML=`<div class="checker wait"><span class="big">👑</span><h2>Sign in first</h2><p class="muted">Admins sign in with their email, like everyone else.</p><a class="btn" href="account.html?next=members.html">Sign in</a></div>`;return;}
+async function load(){try{const [m,l]=await Promise.all([A.api("/api/admin/members"),A.api("/api/admin/logins?limit=300")]);MEM=m.members;LOG=l.logins;draw();}
+ catch(e){app.innerHTML=`<div class="checker wait"><span class="big">${e.status===403?"🚫":"📡"}</span><h2>${e.status===403?"Only admins":"Can't load"}</h2><p class="muted">${esc(e.message)}</p><a class="btn s" href="account.html">My account</a></div>`;}}
+const name=m=>`${m.first||""} ${m.last||""}`.trim()||"(not finished signing up)";
+const addr=m=>[m.addr1,m.addr2,[m.city,m.state].filter(Boolean).join(", ")+(m.zip?" "+m.zip:""),m.country].filter(Boolean);
+function draw(){const now=Date.now(),wk=MEM.filter(m=>now-m.joined<7*864e5).length,today=LOG.filter(l=>now-l.at<864e5&&["adult","kid","new"].includes(l.kind)).length;
+ app.innerHTML=`<div class="kpis"><div><b>${MEM.length}</b>members</div><div><b>${wk}</b>new this week</div><div><b>${today}</b>sign-ins today</div><div><b>${MEM.filter(m=>m.admin).length}</b>admins</div></div>
+ <div class="tabs" role="group" aria-label="Views">${[["members","👥 Members"],["letters","✉️ New members & letters"],["log","🕒 Sign-in history"]].map(([k,l])=>`<button class="btn s" data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}<button class="btn s" id="reload">↻ Refresh</button></div>
+ ${tab==="members"?members():tab==="letters"?letters():log()}`;}
+function members(){const list=MEM.filter(m=>!q||(name(m)+" "+m.email+" "+m.city+" "+m.state).toLowerCase().includes(q.toLowerCase()));
+ return`<label class="stack" style="gap:4px;max-width:420px"><b>Search</b><input id="q" value="${esc(q)}" placeholder="Name, email or city"></label>
+ <div class="tbl"><table><thead><tr><th>Name</th><th>Email</th><th>Address</th><th>Joined</th><th>Last sign-in</th><th>Kids</th><th>Admin</th></tr></thead><tbody>
+ ${list.map(m=>`<tr><td><b>${esc(name(m))}</b>${m.heard?`<br><span class="muted">Heard: ${esc(m.heard)}</span>`:""}</td><td>${esc(m.email)}${m.phone?`<br><span class="muted">${esc(m.phone)}</span>`:""}</td><td>${addr(m).map(esc).join("<br>")||"—"}</td><td>${dd(m.joined)}${Date.now()-m.joined<7*864e5?` <span class="tag b">New</span>`:""}</td><td>${dt(m.lastLogin)}</td><td>${m.kids}</td>
+ <td>${m.owner?`<span class="tag">Owner</span>`:m.admin?`<span class="tag">Admin</span> <button class="btn s" data-adm="${m.id}" data-v="0">Remove admin</button>`:`<button class="btn s" data-adm="${m.id}" data-v="1">Make admin</button>`}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">No members yet.</td></tr>`}
+ </tbody></table></div>`;}
+function lmembers(){const now=Date.now();return MEM.filter(m=>m.profileDone&&(!days||now-m.joined<days*864e5)&&(!onlyNew||!m.letterSent)&&(!onlyMail||m.mailOk));}
+function letters(){const L=lmembers();L.forEach(m=>{if(!pick.has(m.id)&&pick.size===0)return;});
+ return`<div class="checker"><h2>Who gets a letter</h2><div class="row"><label>Joined in the last <select id="days">${[[7,"7 days"],[30,"30 days"],[90,"90 days"],[0,"any time"]].map(([v,l])=>`<option value="${v}" ${days===v?"selected":""}>${l}</option>`).join("")}</select></label>
+ <label class="sw"><input type="checkbox" id="onlynew" ${onlyNew?"checked":""}>Not sent a letter yet</label><label class="sw"><input type="checkbox" id="onlymail" ${onlyMail?"checked":""}>Said yes to letters by post</label></div>
+ <div class="tbl"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Pick everyone" ${L.length&&L.every(m=>pick.has(m.id))?"checked":""}></th><th>Name</th><th>Address</th><th>Joined</th><th>Letter</th></tr></thead><tbody>
+ ${L.map(m=>`<tr><td><input type="checkbox" data-pick="${m.id}" aria-label="Pick ${esc(name(m))}" ${pick.has(m.id)?"checked":""}></td><td><b>${esc(name(m))}</b></td><td>${addr(m).map(esc).join(", ")}</td><td>${dd(m.joined)}</td><td>${m.letterSent?`Sent ${dd(m.letterSent)}`:`<span class="tag g">Not yet</span>`}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">Nobody matches. Try "any time" or untick a box.</td></tr>`}
+ </tbody></table></div>
+ <p><b>${[...pick].filter(id=>L.some(m=>m.id===id)).length}</b> picked.</p>
+ <div class="row"><button class="btn" id="print">🖨️ Print letters</button><button class="btn s" id="csv">⬇ Download addresses (CSV)</button><button class="btn s" id="sent">✓ Mark as sent</button></div></div>
+ <div class="checker"><h2>The letter</h2><p class="muted"><b>{first}</b> becomes each member's first name. Your changes are saved on this computer.</p><textarea class="letter" id="ltr">${esc(letter)}</textarea><div class="row"><button class="btn s" id="resetltr">Start over with the welcome letter</button></div></div>`;}
+function log(){const K={adult:["Grown-up",""],kid:["Hero","b"],new:["New member",""],"admin+":["Made admin","g"],"admin-":["Admin removed","g"]};
+ return`<div class="tbl"><table><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody>${LOG.map(l=>{const k=K[l.kind]||[l.kind,"g"];const who=l.kind==="kid"?`${esc(l.nickname||l.label)} <span class="muted">(${esc(l.family||"")})</span>`:l.kind.startsWith("admin")?esc(l.label):`${esc(((l.first||"")+" "+(l.last||"")).trim()||l.label)} <span class="muted">${esc(l.email||"")}</span>`;
+ return`<tr><td>${dt(l.at)}</td><td>${who}</td><td><span class="tag ${k[1]}">${k[0]}</span></td></tr>`;}).join("")||`<tr><td colspan="3" class="muted">No sign-ins yet.</td></tr>`}</tbody></table></div><p class="muted">Kept for 180 days.</p>`;}
+const chosen=()=>lmembers().filter(m=>pick.has(m.id));
+app.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;draw();}
+ else if(b.id==="reload")load();
+ else if(b.dataset.adm){try{await A.api("/api/admin/members/"+b.dataset.adm,{method:"PATCH",body:{admin:b.dataset.v==="1"}});toast(b.dataset.v==="1"?"They're an admin now.":"Admin removed.");load();}catch(x){toast(x.message);}}
+ else if(b.id==="print"){const C=chosen();if(!C.length){toast("Pick at least one member.");return;}const today=new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  document.getElementById("printarea").innerHTML=C.map(m=>`<div class="ltr"><div class="from">The Hero Shift · theheroshift.com</div><div>${esc(today)}</div><div class="to">${esc(name(m))}\n${addr(m).map(esc).join("\n")}</div><div class="body">${esc(letter.replace(/\{first\}/g,m.first||"friend"))}</div></div>`).join("");
+  window.print();toast(`Printing ${C.length} letter${C.length>1?"s":""}. Tap "Mark as sent" after you post them.`);}
+ else if(b.id==="csv"){const C=chosen();if(!C.length){toast("Pick at least one member.");return;}const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["First name","Last name","Address 1","Address 2","City","State","ZIP","Country","Email","Joined"],...C.map(m=>[m.first,m.last,m.addr1,m.addr2,m.city,m.state,m.zip,m.country,m.email,dd(m.joined)])];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));a.download="hero-shift-members-addresses.csv";document.body.appendChild(a);a.click();a.remove();toast("Addresses downloaded.");}
+ else if(b.id==="sent"){const C=chosen();if(!C.length){toast("Pick at least one member.");return;}try{await A.api("/api/admin/letters",{body:{ids:C.map(m=>m.id),sent:true}});pick.clear();toast(`Marked ${C.length} as sent.`);load();}catch(x){toast(x.message);}}
+ else if(b.id==="resetltr"){letter=LETTER;try{localStorage.removeItem("ths-letter")}catch(x){}draw();}});
+app.addEventListener("change",e=>{const t=e.target;
+ if(t.id==="days"){days=+t.value;draw();}else if(t.id==="onlynew"){onlyNew=t.checked;draw();}else if(t.id==="onlymail"){onlyMail=t.checked;draw();}
+ else if(t.id==="all"){lmembers().forEach(m=>t.checked?pick.add(m.id):pick.delete(m.id));draw();}
+ else if(t.dataset.pick){t.checked?pick.add(t.dataset.pick):pick.delete(t.dataset.pick);draw();}});
+app.addEventListener("input",e=>{const t=e.target;if(t.id==="q"){q=t.value;const pos=t.selectionStart;draw();const n=document.getElementById("q");n.focus();n.setSelectionRange(pos,pos);}
+ else if(t.id==="ltr"){letter=t.value;try{localStorage.setItem("ths-letter",letter)}catch(x){}}});
+load();})();
+(()=>{const r=document.documentElement;let v="blue";try{v=localStorage.getItem("lhh-bg")||"blue"}catch(e){}r.setAttribute("data-bg",v);})();
+</script>
+</body>
+</html>

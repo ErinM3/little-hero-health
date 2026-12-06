@@ -1,7 +1,10 @@
 The Hero Shift family accounts · how to switch them on (about 45 minutes, a grown-up does this)
 =================================================================================================
-What it is: grown-ups sign in at theheroshift.com/account.html with their email and a
-6-number code (no passwords). Parents add their heroes (nickname + picture + 4-number PIN,
+What it is: when it's on, EVERY page asks people to sign in or sign up first (the
+investor page keeps its own lock). Grown-ups sign up at theheroshift.com/account.html with
+their email and a 6-number code (no passwords), then give their first and last name and
+mailing address and tick "18 or older". Admins see all members, a sign-in history and a
+welcome-letter tool at theheroshift.com/members.html. Parents add their heroes (nickname + picture + 4-number PIN,
 no kid email) and set daily play time, bedtime, pause, and which parts are allowed, from
 any phone. Heroes sign in on their own device with the family code and their PIN.
 Until you finish these steps the page says "Coming soon" and nothing else changes.
@@ -28,21 +31,24 @@ STEP 2 · Make the accounts service (in a terminal, inside the accounts folder)
      npx wrangler d1 execute ths-accounts --remote --file=schema.sql
      npx wrangler secret put SESSION_SECRET      (paste a long random password, 40+ letters/numbers)
      npx wrangler secret put ZEPTO_TOKEN         (paste the Send Mail token from 1c)
+  In wrangler.toml, under [vars], add the owners (always admins), for example:
+     OWNER_EMAILS = "you@example.com,harry@theheroshift.com"
      npx wrangler deploy
   It prints an address like  https://ths-accounts.YOUR-ACCOUNT.workers.dev
   Open it: it should say "The Hero Shift accounts are running."
 
-STEP 3 · Switch on the website
-  In site/js/accounts.js change
-     const ACCOUNTS_URL="";
+STEP 3 · Switch on the website (this also turns on the sign-in wall)
+  In site/js/accounts-config.js change
+     window.THS_ACCOUNTS_URL="";
   to
-     const ACCOUNTS_URL="https://ths-accounts.YOUR-ACCOUNT.workers.dev";
+     window.THS_ACCOUNTS_URL="https://ths-accounts.YOUR-ACCOUNT.workers.dev";
   Commit to main (or ask Claude to). The site updates in about a minute.
 
 STEP 4 · Test it
   a. theheroshift.com/account.html → I'm a grown-up → your email → type the code from the email.
   b. Make your family, add a hero, tick the parent box.
   c. On another phone: account.html → I'm a hero → family code → name → PIN.
+  e. Open theheroshift.com/members.html: you (an owner) see members, sign-ins and letters.
   d. Tap "Pause play now" on the parent phone. On the kid phone, open the game: it says
      "Play is paused".
 
