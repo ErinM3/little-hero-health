@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="js/accounts-config.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family accounts · The Hero Shift</title>
 <meta name="description" content="The Hero Shift: the in-real-life hospital role-play game.">
@@ -230,7 +231,8 @@ details.more>summary{cursor:pointer;font-weight:800;font-family:var(--display)}
 <section class="stack" id="privacy">
  <span class="eyebrow">What we keep, and what we don't</span>
  <ul class="check">
-  <li><span>Grown-ups: your email and first name, so you can sign in. No passwords: we email you a code.</span></li>
+  <li><span>Members (grown-ups, 18+): your email, first and last name and mailing address, plus your phone and how you heard about us if you add them. We use your address only to post you letters and Hero Box news, and only if you say yes. No passwords: we email you a code.</span></li>
+  <li><span>We keep a list of when people sign in for 180 days, so we can keep accounts safe. Only The Hero Shift admins can see members and that list.</span></li>
   <li><span>Heroes: a nickname, a picture, a scrambled 4-number PIN, the rules you set, and minutes played each day. No kid email, real name, school, address or photos.</span></li>
   <li><span>Only parents in your family can see your heroes. We never sell or share it, and there are no ads.</span></li>
   <li><span>You can delete a hero, or your whole family, any time. It's gone straight away.</span></li>
@@ -245,7 +247,10 @@ const AV=["🦸","🦸‍♀️","🦊","🐻","🐼","🐯","🦁","🐨","🐸
 const AREAS=[["game","🎮 The game"],["workstation","🏥 Hospital Workstation"],["rooms","📱 Friends' rooms"],["camp","🏕️ Camp HQ"]];
 const LIM=[[30,"30 min"],[45,"45 min"],[60,"1 hour"],[90,"1½ hours"],[120,"2 hours"],[180,"3 hours"],[0,"No limit"]];
 const STATE={ok:["Can play",""],paused:["Paused","off"],bedtime:["Bedtime","off"],timeup:["Time's up","off"],blocked:["",""]};
-let view="home",email="",ME=null,kidFam=null,busy=false,timer=null;
+let view="home",email="",ME=null,kidFam=null,busy=false,timer=null,editing=false;
+let NEXT=(()=>{const n=new URLSearchParams(location.search).get("next")||"";return /^[a-z0-9-]+\.html([?#][^<>"']*)?$/i.test(n)&&!/^account\.html/i.test(n)?n:"";})();
+const COUNTRIES=["United States","Canada","United Kingdom","Ireland","Australia","New Zealand","Mexico","Other"];
+const HEARD=["","A friend or family","School or camp","YouTube","Roblox","Discord","Search (Google)","An event","Other"];
 const toast=t=>{const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);};
 const err=(id,m)=>{const e=document.getElementById(id);if(e){e.textContent=m;e.hidden=!m;}};
 const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return"America/Chicago"}};
@@ -255,16 +260,19 @@ if(!A||!A.on()){app.innerHTML=`<div class="checker wait"><span class="big">🔒<
 
 async function go(){clearTimeout(timer);
  if(A.get("adult")){try{ME=await A.api("/api/me");}catch(e){if(e.status===401){ME=null;return draw("email");}return draw("offline",e.message);}
+  const ad=A.get("adult");if(ad&&ad.done!==ME.me.profileDone)A.set("adult",{...ad,done:ME.me.profileDone});
+  if(!ME.me.profileDone)return draw("profile");
+  if(NEXT){const n=NEXT;NEXT="";location.href=n;return;}
   draw(ME.family?"dash":"nofam");timer=setTimeout(()=>{if(document.visibilityState==="visible"&&!document.querySelector("#app :focus"))go();},30000);return;}
  if(A.get("kid"))return draw("kidhome");
  draw("home");}
 
 function draw(v,msg){view=v;
- if(v==="home")app.innerHTML=`<div class="cards">
-  <button class="pick" id="grown" style="padding:26px"><span>🧑‍🍼</span>I'm a grown-up<small>Sign in with your email</small></button>
+ if(v==="home")app.innerHTML=`${NEXT?`<p class="note">Please sign in or sign up to use The Hero Shift.</p>`:""}<div class="cards">
+  <button class="pick" id="grown" style="padding:26px"><span>🧑‍🍼</span>I'm a grown-up<small>Sign in or sign up with your email</small></button>
   <button class="pick" id="hero" style="padding:26px"><span>🦸</span>I'm a hero<small>Use your family code and PIN</small></button></div>`;
  else if(v==="offline")app.innerHTML=`<div class="checker wait"><span class="big">📡</span><p>${esc(msg)}</p><button class="btn" id="retry">Try again</button></div>`;
- else if(v==="email")app.innerHTML=`<form class="checker" id="ef"><h2>Grown-up sign in</h2><p class="muted">Type your email. We'll send you a 6-number code. No password needed.</p>
+ else if(v==="email")app.innerHTML=`<form class="checker" id="ef"><h2>Grown-up sign in or sign up</h2><p class="muted">Type your email. We'll send you a 6-number code. No password needed. New here? This is how you sign up too.</p>
   <label class="stack" style="gap:4px"><b>Email</b><input id="em" type="email" autocomplete="email" required value="${esc(email)}" style="width:min(420px,100%)"></label>
   <p class="err" id="e1" hidden></p><div class="row"><button class="btn" type="submit">Email me a code</button><button class="btn s" type="button" id="back">Back</button></div></form>`;
  else if(v==="code")app.innerHTML=`<form class="checker" id="cf"><h2>Check your email</h2><p class="muted">We sent a 6-number code to <b>${esc(email)}</b>. It works for 10 minutes. Check your spam folder if it's not there.</p>
@@ -273,8 +281,19 @@ function draw(v,msg){view=v;
   <p class="err" id="e2" hidden></p><div class="row"><button class="btn" type="submit">Sign in</button><button class="btn s" type="button" id="resend">Send a new code</button><button class="btn s" type="button" id="back">Use another email</button></div></form>`;
  else if(v==="nofam")app.innerHTML=`${ME.invites.map(i=>`<div class="checker"><h2>You're invited!</h2><p>Join <b>${esc(i.name)}</b> as a parent.</p><div class="row"><button class="btn" data-join="${esc(i.id)}">Join this family</button></div></div>`).join("")}
   <form class="checker" id="ff"><h2>Make your family</h2><p class="muted">Signed in as <b>${esc(ME.me.email)}</b>.</p>
-  <div class="ctl"><label>Your first name<input id="yn" maxlength="40" autocomplete="given-name" value="${esc(ME.me.name)}"></label><label>Family name<input id="fn" maxlength="40" placeholder="The Rivera family"></label></div>
-  <p class="err" id="e3" hidden></p><div class="row"><button class="btn" type="submit">Make my family</button><button class="btn s" type="button" id="out">Sign out</button></div></form>`;
+  <div class="ctl"><label>Your first name<input id="yn" maxlength="40" autocomplete="given-name" value="${esc(ME.me.first||ME.me.name)}"></label><label>Family name<input id="fn" maxlength="40" placeholder="The Rivera family"></label></div>
+  <p class="err" id="e3" hidden></p><div class="row"><button class="btn" type="submit">Make my family</button><a class="btn s" href="index.html">Go to the game</a><button class="btn s" type="button" id="editme">Edit my details</button>${ME.me.admin?`<a class="btn s" href="members.html">👑 Members admin</a>`:""}<button class="btn s" type="button" id="out">Sign out</button></div></form>`;
+ else if(v==="profile"){const M=ME.me,first=!M.profileDone;app.innerHTML=`<form class="checker" id="prf"><h2>${first?"Welcome! Tell us about you":"Your details"}</h2>
+  <p class="muted">${first?"One time only. This makes you a member of The Hero Shift.":"Change anything, then save."} Signed in as <b>${esc(M.email)}</b>.</p>
+  <div class="ctl"><label>First name<input id="pf1" maxlength="40" autocomplete="given-name" required value="${esc(M.first)}"></label><label>Last name<input id="pf2" maxlength="40" autocomplete="family-name" required value="${esc(M.last)}"></label></div>
+  <div class="ctl"><label>Street address<input id="pa1" maxlength="100" autocomplete="address-line1" required value="${esc(M.addr1)}"></label><label>Apartment, suite (optional)<input id="pa2" maxlength="100" autocomplete="address-line2" value="${esc(M.addr2)}"></label></div>
+  <div class="ctl"><label>City<input id="pci" maxlength="60" autocomplete="address-level2" required value="${esc(M.city)}"></label><label>State or region<input id="pst" maxlength="40" autocomplete="address-level1" value="${esc(M.state)}"></label><label>ZIP or postcode<input id="pzi" maxlength="12" autocomplete="postal-code" required value="${esc(M.zip)}"></label>
+  <label>Country<select id="pco" autocomplete="country-name">${COUNTRIES.map(c=>`<option ${(M.country||"United States")===c?"selected":""}>${c}</option>`).join("")}</select></label></div>
+  <div class="ctl"><label>Phone (optional)<input id="pph" type="tel" maxlength="24" autocomplete="tel" value="${esc(M.phone)}"></label><label>How did you hear about us? (optional)<select id="phe">${HEARD.map(h=>`<option value="${h}" ${M.heard===h?"selected":""}>${h||"Choose…"}</option>`).join("")}</select></label></div>
+  <label class="sw"><input type="checkbox" id="pml" ${M.mailOk||first?"checked":""}>Send me letters and Hero Box news by post</label>
+  <label class="sw"><input type="checkbox" id="pnw" ${M.newsOk?"checked":""}>Send me The Hero Shift news by email</label>
+  ${first?`<label class="sw"><input type="checkbox" id="pad">I'm 18 or older, and I agree to the <a href="#privacy" style="color:var(--sun)">privacy notice</a>.</label>`:""}
+  <p class="err" id="e8" hidden></p><div class="row"><button class="btn" type="submit">${first?"Join The Hero Shift":"Save"}</button>${first?`<button class="btn s" type="button" id="out">Sign out</button>`:`<button class="btn s" type="button" id="cancelprf">Cancel</button>`}</div></form>`;}
  else if(v==="dash")dash();
  else if(v==="kidcode")app.innerHTML=`<form class="checker" id="kf"><h2>Hero sign in</h2><p class="muted">Ask your parent for your family code. It looks like <b>ABCD-1234</b>.</p>
   <input id="fc" class="code6" style="letter-spacing:.15em" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Family code" required>
@@ -302,8 +321,8 @@ function dash(){const F=ME.family;
   ${F.pending.map(e=>`<p class="row">• <span class="muted">Invited: ${esc(e)}</span><button class="btn s" data-uninv="${esc(e)}">Cancel</button></p>`).join("")}
   <form id="if" class="row"><input id="ie" type="email" placeholder="Other parent's email" required style="flex:1;min-width:220px"><button class="btn" type="submit">Invite</button></form><p class="err" id="e7" hidden></p></div>
  <details class="checker more"><summary>⚙️ Your account</summary><div class="stack" style="margin-top:12px">
-  <p>Signed in as <b>${esc(ME.me.email)}</b>. Times use <b>${esc(F.tz)}</b>${F.tz!==tz()?` <button class="btn s" id="settz">Use this device's time zone (${esc(tz())})</button>`:""}.</p>
-  <div class="row"><button class="btn s" id="out">Sign out</button>${F.parents.length>1?`<button class="btn s" id="leave">Leave this family</button>`:""}<button class="btn s" id="delfam">Delete family and all heroes</button><button class="btn s" id="delme">Delete my account</button></div></div></details>`;}
+  <p>Signed in as <b>${esc(ME.me.first)} ${esc(ME.me.last)}</b> (${esc(ME.me.email)}). Times use <b>${esc(F.tz)}</b>${F.tz!==tz()?` <button class="btn s" id="settz">Use this device's time zone (${esc(tz())})</button>`:""}.</p>
+  <div class="row"><button class="btn s" id="editme">Edit my details</button>${ME.me.admin?`<a class="btn s" href="members.html">👑 Members admin</a>`:""}<button class="btn s" id="out">Sign out</button>${F.parents.length>1?`<button class="btn s" id="leave">Leave this family</button>`:""}<button class="btn s" id="delfam">Delete family and all heroes</button><button class="btn s" id="delme">Delete my account</button></div></div></details>`;}
 
 function kidCard(k){const s=k.status,S=k.settings,cap=S.limit?S.limit+(s.bonus||0):0,pct=cap?Math.min(100,Math.round(s.used/cap*100)):0;
  const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);const key=d.toLocaleDateString("en-CA",{timeZone:ME.family.tz});const w=k.week.find(x=>x.day===key);return{l:d.toLocaleDateString("en",{weekday:"narrow",timeZone:ME.family.tz}),m:w?w.minutes:0};}),mx=Math.max(30,...days.map(d=>d.m));
@@ -330,17 +349,22 @@ const patch=(kid,body,msg)=>settle(()=>A.api("/api/kids/"+kid,{method:"PATCH",bo
 
 app.addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
  if(f.id==="ef"||f.id==="ko"){email=document.getElementById("em").value.trim();const out=f.id==="ko";if(busy)return;busy=true;try{const r=await A.api("/api/auth/start",{body:{email}});kidOut=out;draw("code",r.devCode||"");}catch(x){err("e1",x.message);}finally{busy=false;}}
- else if(f.id==="cf"){if(busy)return;busy=true;try{const r=await A.api("/api/auth/verify",{body:{email,code:document.getElementById("cd").value}});if(kidOut){A.set("kid",null);kidOut=false;toast("Hero signed out on this device.");}else A.set("adult",{session:r.session});go();}catch(x){err("e2",x.message);}finally{busy=false;}}
+ else if(f.id==="cf"){if(busy)return;busy=true;try{const r=await A.api("/api/auth/verify",{body:{email,code:document.getElementById("cd").value}});if(kidOut){A.set("kid",null);kidOut=false;toast("Hero signed out on this device.");}else A.set("adult",{session:r.session,done:!!r.profileDone});go();}catch(x){err("e2",x.message);}finally{busy=false;}}
+ else if(f.id==="prf"){const g=id=>{const e=document.getElementById(id);return e?(e.type==="checkbox"?e.checked:e.value):undefined;};const first=!ME.me.profileDone;
+  if(busy)return;busy=true;try{const r=await A.api("/api/me",{method:"PATCH",body:{first:g("pf1"),last:g("pf2"),addr1:g("pa1"),addr2:g("pa2"),city:g("pci"),state:g("pst"),zip:g("pzi"),country:g("pco"),phone:g("pph"),heard:g("phe"),mailOk:g("pml"),newsOk:g("pnw"),...(first?{adult:!!g("pad")}:{})}});
+   const ad=A.get("adult");A.set("adult",{...ad,done:true});toast(first?"Welcome to The Hero Shift, "+r.me.first+"!":"Saved.");busy=false;go();}catch(x){err("e8",x.message);busy=false;}}
  else if(f.id==="ff")settle(()=>A.api("/api/family",{body:{name:document.getElementById("fn").value,you:document.getElementById("yn").value,tz:tz()}}),"Your family is ready!","e3");
  else if(f.id==="af"){const av=(f.querySelector('input[name="av"]:checked')||{}).value;settle(()=>A.api("/api/kids",{body:{nickname:document.getElementById("an").value,pin:document.getElementById("ap").value,avatar:av,consent:document.getElementById("ac").checked}}),"Hero added!","e6");}
  else if(f.id==="if")settle(()=>A.api("/api/family/invite",{body:{email:document.getElementById("ie").value}}),"Invite sent!","e7");
  else if(f.id==="kf"){const code=document.getElementById("fc").value;try{const r=await A.api("/api/kid/family",{body:{code}});kidFam={...r,code};draw("kidpick");}catch(x){err("e4",x.message);}}
- else if(f.id==="pf"){if(busy)return;busy=true;try{const r=await A.api("/api/kid/login",{body:{code:kidFam.code,kid:kidFam.pick,pin:document.getElementById("pn").value}});A.set("kid",{session:r.session,nickname:r.nickname,avatar:r.avatar});toast("Welcome, "+r.nickname+"!");draw("kidhome");}catch(x){err("e5",x.message);document.getElementById("pn").value="";}finally{busy=false;}}});
+ else if(f.id==="pf"){if(busy)return;busy=true;try{const r=await A.api("/api/kid/login",{body:{code:kidFam.code,kid:kidFam.pick,pin:document.getElementById("pn").value}});A.set("kid",{session:r.session,nickname:r.nickname,avatar:r.avatar});toast("Welcome, "+r.nickname+"!");if(NEXT){location.href=NEXT;return;}draw("kidhome");}catch(x){err("e5",x.message);document.getElementById("pn").value="";}finally{busy=false;}}});
 let kidOut=false;
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const card=b.closest("[data-k]"),kid=card&&card.dataset.k;
  if(b.id==="grown")draw("email");else if(b.id==="hero")draw("kidcode");else if(b.id==="retry"||b.id==="refresh")go();
  else if(b.id==="back")draw(view==="code"&&kidOut?"kidout":view==="code"||view==="email"||view==="kidcode"?(view==="code"?"email":"home"):view==="kidpin"?"kidpick":view==="kidpick"?"kidcode":view==="kidout"?"kidhome":"home");
  else if(b.id==="resend"){A.api("/api/auth/start",{body:{email}}).then(r=>{toast("New code sent!");if(r.devCode)draw("code",r.devCode);}).catch(x=>err("e2",x.message));}
+ else if(b.id==="cancelprf")go();
+ else if(b.id==="editme")draw("profile");
  else if(b.id==="out"){A.set("adult",null);ME=null;go();}
  else if(b.dataset.join)settle(()=>A.api("/api/family/join",{body:{id:b.dataset.join}}),"You joined the family!");
  else if(b.dataset.kid){kidFam.pick=b.dataset.kid;draw("kidpin");}

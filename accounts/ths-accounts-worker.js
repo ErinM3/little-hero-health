@@ -4,13 +4,16 @@
 // no kid email). Parents set daily time, bedtime, pause and which parts are allowed,
 // like Google Family Link. Login codes are sent with Zoho ZeptoMail.
 //
-// What is stored: grown-ups' email + first name; family name; kids' nickname, picture,
-// a scrambled PIN, their settings and minutes played per day. Nothing else.
+// What is stored: members' (grown-ups') email, first and last name, mailing address,
+// optional phone, how they heard about us, letter/email choices, and when they signed in;
+// family name; kids' nickname, picture, a scrambled PIN, their settings and minutes played
+// per day. Sign-in history is kept for 180 days. Nothing else.
 //
 // Settings (Cloudflare → the worker → Settings → Variables and Secrets):
 //   Secret  SESSION_SECRET   long random text (signs logins)
 //   Secret  ZEPTO_TOKEN      ZeptoMail "Send Mail token" (starts with Zoho-enczapikey)
 //   Text    MAIL_FROM        hello@theheroshift.com   (a verified ZeptoMail sender)
+//   Text    OWNER_EMAILS     dad@example.com,harry@theheroshift.com  (always admins; comma between)
 //   Binding DB               the D1 database "ths-accounts" (run schema.sql once)
 const ALLOWED = ["https://theheroshift.com", "https://www.theheroshift.com"];
 const DAY = 86400000;
@@ -83,6 +86,19 @@ async function sendMail(env, to, subject, text, html) {
 }
 const mailHtml = (title, lines, big) => `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;background:#0B2C70;color:#fff;border-radius:16px"><h1 style="color:#FFD21F;margin:0 0 12px">The Hero Shift</h1><h2 style="margin:0 0 12px">${title}</h2>${big ? `<p style="font-size:40px;letter-spacing:8px;font-weight:bold;color:#FFD21F;margin:16px 0">${big}</p>` : ""}${lines.map(l => `<p style="margin:8px 0">${l}</p>`).join("")}<p style="color:#BCD3F5;font-size:13px;margin-top:20px">theheroshift.com</p></div>`;
 
+// ---------- members ----------
+const PROFILE = ["first", "last", "addr1", "addr2", "city", "state", "zip", "country", "phone", "heard"];
+const profileDone = u => !!(u.first && u.last && u.addr1 && u.city && u.zip && u.country && u.adult);
+const owners = env => String(env.OWNER_EMAILS || "").toLowerCase().split(/[,\s]+/).filter(Boolean);
+const isOwner = (env, u) => owners(env).includes(String(u.email).toLowerCase());
+const isAdmin = (env, u) => !!u.is_admin || isOwner(env, u);
+const meOut = (env, u) => ({ email: u.email, name: u.first || u.name, ...Object.fromEntries(PROFILE.map(k => [k, u[k] || ""])), mailOk: !!u.mail_ok, newsOk: !!u.news_ok, profileDone: profileDone(u), admin: isAdmin(env, u), owner: isOwner(env, u) });
+async function logIn(env, kind, o) {
+  await run(env, "INSERT INTO logins(at,kind,user_id,kid_id,family_id,label) VALUES(?,?,?,?,?,?)", now(), kind, o.user || null, o.kid || null, o.family || null, o.label || "");
+  if (Math.random() < 0.05) await run(env, "DELETE FROM logins WHERE at<?", now() - 180 * DAY);
+}
+async function admin(req, env) { const u = await adult(req, env); if (!isAdmin(env, u)) fail(403, "Only The Hero Shift admins can see this."); return u; }
+
 // ---------- who is calling ----------
 async function session(req, env) { const t = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); return unsign(env, t); }
 async function adult(req, env) {
@@ -133,14 +149,17 @@ async function route(req, env, url) {
     if (!same(r.hash, await sha(secret(env) + email + code))) { await run(env, "UPDATE codes SET tries=tries+1 WHERE email=?", email); await wait(400); fail(400, "That code isn't right. Check your email and try again."); }
     await run(env, "DELETE FROM codes WHERE email=?", email);
     let u = await one(env, "SELECT * FROM users WHERE email=?", email);
+    const isNew = !u;
     if (!u) { u = { id: "u_" + id(), email }; await run(env, "INSERT INTO users(id,email,name,created) VALUES(?,?,?,?)", u.id, email, "", now()); }
-    return json({ session: await sign(env, { k: "adult", u: u.id, exp: now() + 30 * DAY }) });
+    await run(env, "UPDATE users SET last_login=? WHERE id=?", now(), u.id);
+    await logIn(env, isNew ? "new" : "adult", { user: u.id, family: u.family_id, label: email });
+    return json({ session: await sign(env, { k: "adult", u: u.id, exp: now() + 30 * DAY }), profileDone: profileDone(u) });
   }
 
   // Grown-up: everything about me and my family
   if (p === "/api/me" && m === "GET") {
     const u = await adult(req, env);
-    const out = { me: { email: u.email, name: u.name }, family: null, invites: await all(env, "SELECT i.family_id AS id, f.name FROM invites i JOIN families f ON f.id=i.family_id WHERE i.email=?", u.email) };
+    const out = { me: meOut(env, u), family: null, invites: await all(env, "SELECT i.family_id AS id, f.name FROM invites i JOIN families f ON f.id=i.family_id WHERE i.email=?", u.email) };
     if (u.family_id) {
       const f = await one(env, "SELECT * FROM families WHERE id=?", u.family_id);
       const kids = await all(env, "SELECT * FROM kids WHERE family_id=? ORDER BY created", f.id);
@@ -154,14 +173,58 @@ async function route(req, env, url) {
     }
     return json(out);
   }
-  if (p === "/api/me" && m === "PATCH") { const u = await adult(req, env), b = await body(req); await run(env, "UPDATE users SET name=? WHERE id=?", clean(b.name, 40), u.id); return json({ ok: true }); }
+  if (p === "/api/me" && m === "PATCH") {
+    const u = await adult(req, env), b = await body(req), v = {};
+    const lim = { first: 40, last: 40, addr1: 100, addr2: 100, city: 60, state: 40, zip: 12, country: 40, phone: 24, heard: 40 };
+    for (const k of PROFILE) v[k] = b[k] != null ? clean(b[k], lim[k]) : (u[k] || "");
+    if (b.name != null && b.first == null) v.first = clean(b.name, 40);
+    if (b.first != null || b.addr1 != null) {
+      if (!v.first || !v.last) fail(400, "Please type your first and last name.");
+      if (!v.addr1 || !v.city || !v.zip || !v.country) fail(400, "Please fill in your street, city, ZIP or postcode and country.");
+      if (v.phone && !/^[+()\d\s.-]{7,24}$/.test(v.phone)) fail(400, "That phone number doesn't look right. You can leave it empty.");
+    }
+    const adultOk = b.adult === true || !!u.adult;
+    if (b.first != null && !adultOk) fail(400, "Please tick the box to say you're 18 or older.");
+    await run(env, "UPDATE users SET first=?,last=?,name=?,addr1=?,addr2=?,city=?,state=?,zip=?,country=?,phone=?,heard=?,mail_ok=?,news_ok=?,adult=? WHERE id=?",
+      v.first, v.last, v.first, v.addr1, v.addr2, v.city, v.state, v.zip, v.country, v.phone, v.heard,
+      b.mailOk != null ? (b.mailOk ? 1 : 0) : (u.mail_ok || 0), b.newsOk != null ? (b.newsOk ? 1 : 0) : (u.news_ok || 0), adultOk ? 1 : 0, u.id);
+    return json({ ok: true, me: meOut(env, await one(env, "SELECT * FROM users WHERE id=?", u.id)) });
+  }
+
+  // Admins: members, sign-in history, letters
+  if (p === "/api/admin/members" && m === "GET") {
+    await admin(req, env);
+    const rows = await all(env, "SELECT u.*, f.name AS family, (SELECT COUNT(*) FROM kids k WHERE k.family_id=u.family_id) AS kids FROM users u LEFT JOIN families f ON f.id=u.family_id ORDER BY u.created DESC");
+    return json({ members: rows.map(u => ({ id: u.id, ...meOut(env, u), family: u.family || "", kids: u.family_id ? u.kids : 0, joined: u.created, lastLogin: u.last_login || null, letterSent: u.letter_sent || null })) });
+  }
+  if (p === "/api/admin/logins" && m === "GET") {
+    await admin(req, env); const n = Math.max(10, Math.min(1000, +url.searchParams.get("limit") || 300));
+    const rows = await all(env, "SELECT l.at, l.kind, l.label, u.first, u.last, u.email, k.nickname, f.name AS family FROM logins l LEFT JOIN users u ON u.id=l.user_id LEFT JOIN kids k ON k.id=l.kid_id LEFT JOIN families f ON f.id=l.family_id ORDER BY l.at DESC LIMIT ?", n);
+    return json({ logins: rows });
+  }
+  const mm = p.match(/^\/api\/admin\/members\/(u_[a-z0-9]{12})$/);
+  if (mm && m === "PATCH") {
+    const me = await admin(req, env), b = await body(req), t = await one(env, "SELECT * FROM users WHERE id=?", mm[1]); if (!t) fail(404, "That member isn't there any more.");
+    if (b.admin != null) {
+      if (!b.admin && isOwner(env, t)) fail(400, "Owners are always admins. Change OWNER_EMAILS in Cloudflare to change that.");
+      if (!b.admin && t.id === me.id) fail(400, "You can't take away your own admin. Ask another admin.");
+      await run(env, "UPDATE users SET is_admin=? WHERE id=?", b.admin ? 1 : 0, t.id);
+      await logIn(env, b.admin ? "admin+" : "admin-", { user: t.id, label: `${me.email} → ${t.email}` });
+    }
+    return json({ ok: true });
+  }
+  if (p === "/api/admin/letters" && m === "POST") {
+    await admin(req, env); const b = await body(req), ids = (Array.isArray(b.ids) ? b.ids : []).filter(x => /^u_[a-z0-9]{12}$/.test(x)).slice(0, 500);
+    for (const x of ids) await run(env, "UPDATE users SET letter_sent=? WHERE id=?", b.sent === false ? null : now(), x);
+    return json({ ok: true, count: ids.length });
+  }
   if (p === "/api/me" && m === "DELETE") {
     const u = await adult(req, env);
     if (u.family_id) {
       const others = await one(env, "SELECT COUNT(*) AS n FROM users WHERE family_id=? AND id<>?", u.family_id, u.id);
       if (!others.n) await deleteFamily(env, u.family_id);
     }
-    await run(env, "DELETE FROM users WHERE id=?", u.id); await run(env, "DELETE FROM invites WHERE email=?", u.email);
+    await run(env, "DELETE FROM logins WHERE user_id=?", u.id); await run(env, "DELETE FROM users WHERE id=?", u.id); await run(env, "DELETE FROM invites WHERE email=?", u.email);
     return json({ ok: true });
   }
 
@@ -271,6 +334,7 @@ async function route(req, env, url) {
       await wait(400); fail(400, fails >= 5 ? "Too many wrong PINs. Ask your parent, or wait 15 minutes." : "That PIN isn't right.");
     }
     await run(env, "UPDATE kids SET fails=0 WHERE id=?", k.id);
+    await logIn(env, "kid", { kid: k.id, family: f.id, label: k.nickname });
     return json({ session: await sign(env, { k: "kid", kid: k.id, f: f.id, exp: now() + 90 * DAY }), nickname: k.nickname, avatar: k.avatar });
   }
   if (p.startsWith("/api/kid/") && (p === "/api/kid/ping" || p === "/api/kid/me" || p === "/api/kid/ask")) {
@@ -297,7 +361,7 @@ async function route(req, env, url) {
   fail(404, "Not found.");
 }
 
-async function deleteKid(env, kid) { for (const t of ["usage", "asks"]) await run(env, `DELETE FROM ${t} WHERE kid_id=?`, kid); await run(env, "DELETE FROM kids WHERE id=?", kid); }
+async function deleteKid(env, kid) { for (const t of ["usage", "asks", "logins"]) await run(env, `DELETE FROM ${t} WHERE kid_id=?`, kid); await run(env, "DELETE FROM kids WHERE id=?", kid); }
 async function deleteFamily(env, fid) {
   for (const k of await all(env, "SELECT id FROM kids WHERE family_id=?", fid)) await deleteKid(env, k.id);
   await run(env, "DELETE FROM invites WHERE family_id=?", fid); await run(env, "UPDATE users SET family_id=NULL WHERE family_id=?", fid); await run(env, "DELETE FROM families WHERE id=?", fid);

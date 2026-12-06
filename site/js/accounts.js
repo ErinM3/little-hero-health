@@ -1,11 +1,9 @@
 /* The Hero Shift accounts: grown-ups sign in with email, parents add their heroes,
    and set time and play rules like Google Family Link.
    OFF until a grown-up switches on the accounts service (see accounts/HOW-TO-TURN-ON-ACCOUNTS.txt
-   in the repo) and puts its address below. While it's off, nothing changes on the site. */
+   in the repo) and puts its address in js/accounts-config.js. While it's off, nothing changes on the site. */
 (()=>{
-const ACCOUNTS_URL=""; // e.g. "https://ths-accounts.YOUR-ACCOUNT.workers.dev"
-let url=ACCOUNTS_URL;
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const q=new URLSearchParams(location.search).get("accountsTest");try{if(q)sessionStorage.setItem("ths-acct-test",q);url=sessionStorage.getItem("ths-acct-test")||url;}catch(e){if(q)url=q;}}
+let url=window.THS_ACCOUNTS_URL||""; // set in js/accounts-config.js
 url=url.replace(/\/$/,"");
 const KEY={adult:"ths-acct-adult",kid:"ths-acct-kid"};
 const get=k=>{try{return JSON.parse(localStorage.getItem(KEY[k])||"null")}catch(e){return null}};
