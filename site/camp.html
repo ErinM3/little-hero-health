@@ -86,13 +86,12 @@
  <div class="grp" data-g="comm"><button class="gb" aria-expanded="false" aria-controls="lhp-comm">💬 Community <span class="car" aria-hidden="true">▾</span></button>
   <div class="pn" id="lhp-comm" data-t="Community" hidden>
    <a href="community.html" data-p="community"><span class="i"><img src="brand/logos/lhh-discord-icon.svg" alt=""></span><b>Discord</b><span>Chat with heroes 13 and up</span></a>
-   <a href="roblox.html" data-p="roblox"><span class="i"><img src="brand/logos/lhh-roblox-servers-icon.svg" alt=""></span><b>Roblox servers</b><span>Play together on Maple Hospital</span></a>
   </div></div>
  <a class="lock" href="admin.html" title="Admin sign-in" aria-label="Admin sign-in">🔒</a>
  <button class="gb menu" aria-expanded="false" aria-controls="lhbar">☰ Menu</button>
 </div></header>
 <script>
-(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"],roblox:["roblox-servers","ROBLOX SERVERS"]};
+(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"]};
 const pg=(location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index";const s=SUB[pg];const h=document.querySelector("#lhbar .home");if(!s||!h)return;
 const sv=h.querySelector("svg");if(sv){const i=document.createElement("img");i.src="brand/logos/lhh-"+s[0]+"-icon.svg";i.alt="";sv.replaceWith(i);}const sm=h.querySelector("small");if(sm)sm.textContent=s[1];})();
 
@@ -261,7 +260,7 @@ td.n{font-variant-numeric:tabular-nums}
  <div class="who"><span class="av" id="meav">👑</span><select id="me" aria-label="Switch profile"></select><span class="rolepill" id="merole">Owner</span></div>
  <span class="sp"></span>
  <div class="bgt" role="group" aria-label="Background"><button data-bg="blue">Blue</button><button data-bg="white">White</button></div>
- <nav class="toplinks" aria-label="Pages"><a href="index.html">Game</a><a href="workstation.html">Workstation</a><a href="roblox.html">Roblox</a><a href="community.html">Community</a><a href="pitch.html">Pitch</a><a href="admin.html">🔒 Admin</a></nav>
+ <nav class="toplinks" aria-label="Pages"><a href="index.html">Game</a><a href="workstation.html">Workstation</a><a href="community.html">Community</a><a href="pitch.html">Pitch</a><a href="admin.html">🔒 Admin</a></nav>
 </header>
 <div class="shell"><aside class="nav" id="nav" aria-label="Sections"></aside><main class="main" id="view"></main></div>
 
@@ -403,7 +402,7 @@ function vToday(){const c=camp(UI.camp),cs=CURR[c.cur],s=campStats(c),b=cs[2]&&C
  <div class="card">${thermo(c)}</div>
  ${privCard(c)}
  <div class="card"><h2>Run today's session</h2><ol class="muted" style="margin:0;padding-left:20px"><li>Mark who's here (or have heroes tap “I'm here!” on their profile).</li><li>Play the mission in real life and in the game.</li><li>Finish the session to give every hero who came +40 XP${b?" and the "+b[1]+" badge":""}.</li></ol>
-  <div class="row"><button class="btn s" data-a="allhere">Mark everyone here</button><button class="btn" data-a="finish" ${s.present?"":"disabled"}>⭐ Finish session for ${s.present} hero${s.present===1?"":"es"}</button><a class="btn s" href="index.html" style="text-decoration:none">Open the game</a>${c.tier>=3?`<a class="btn s" href="roblox.html" style="text-decoration:none">Camp Roblox Day plan</a>`:""}</div></div>`;}
+  <div class="row"><button class="btn s" data-a="allhere">Mark everyone here</button><button class="btn" data-a="finish" ${s.present?"":"disabled"}>⭐ Finish session for ${s.present} hero${s.present===1?"":"es"}</button><a class="btn s" href="index.html" style="text-decoration:none">Open the game</a></div></div>`;}
 function vRoster(){const c=camp(UI.camp),ks=kidsOf(c.id);
  return `<div class="card"><div class="row between"><h2>✅ Roster · session ${c.cur+1}</h2><span class="muted">${ks.length} of ${c.cap} spots</span></div><div class="tw"><table><thead><tr><th>Hero</th><th>Job</th><th>Today</th><th>Family consent</th><th>Level</th><th>Attendance</th></tr></thead><tbody>${ks.map(k=>{const a=k.att[c.cur],s=stats(k);return `<tr><td><button class="namebtn" data-a="kid" data-p="${k.id}"><span class="av">${k.avatar}</span>${esc(k.name)}</button></td><td>${JOBS[k.job][0]} ${JOBS[k.job][1]}</td><td><div class="row"><button class="btn sm ${a===1?"":"s"}" data-a="att" data-p="${k.id}" data-v="1" aria-pressed="${a===1}">Here</button><button class="btn sm ${a===2?"":"s"}" data-a="att" data-p="${k.id}" data-v="2" aria-pressed="${a===2}">Absent</button></div></td><td><button class="btn sm ${k.consent==="yes"?"s":""}" data-a="consent" data-p="${k.id}">${k.consent==="yes"?"✓ Received":"Pending · mark received"}</button></td><td>Lv ${lvlOf(k.xp)+1}</td><td class="n">${s.pct}%</td></tr>`}).join("")||`<tr><td colspan="6" class="muted">No heroes yet. Add some below.</td></tr>`}</tbody></table></div></div>${addKidForm(c.id)}`;}
 function vProgress(){const c=camp(UI.camp),ks=kidsOf(c.id);const cols=`180px repeat(20,minmax(26px,1fr)) 70px`;

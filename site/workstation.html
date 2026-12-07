@@ -86,13 +86,12 @@
  <div class="grp" data-g="comm"><button class="gb" aria-expanded="false" aria-controls="lhp-comm">💬 Community <span class="car" aria-hidden="true">▾</span></button>
   <div class="pn" id="lhp-comm" data-t="Community" hidden>
    <a href="community.html" data-p="community"><span class="i"><img src="brand/logos/lhh-discord-icon.svg" alt=""></span><b>Discord</b><span>Chat with heroes 13 and up</span></a>
-   <a href="roblox.html" data-p="roblox"><span class="i"><img src="brand/logos/lhh-roblox-servers-icon.svg" alt=""></span><b>Roblox servers</b><span>Play together on Maple Hospital</span></a>
   </div></div>
  <a class="lock" href="admin.html" title="Admin sign-in" aria-label="Admin sign-in">🔒</a>
  <button class="gb menu" aria-expanded="false" aria-controls="lhbar">☰ Menu</button>
 </div></header>
 <script>
-(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"],roblox:["roblox-servers","ROBLOX SERVERS"]};
+(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"]};
 const pg=(location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index";const s=SUB[pg];const h=document.querySelector("#lhbar .home");if(!s||!h)return;
 const sv=h.querySelector("svg");if(sv){const i=document.createElement("img");i.src="brand/logos/lhh-"+s[0]+"-icon.svg";i.alt="";sv.replaceWith(i);}const sm=h.querySelector("small");if(sm)sm.textContent=s[1];})();
 
@@ -487,7 +486,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--m
   <span class="sp"></span>
   <button class="acct" id="acctBtn" data-h="acctbtn">👤 Sign in</button>
   <span class="clk" id="clk"></span>
-  <a href="index.html">Play the game</a><a href="pitch.html">Pitch</a><a href="camp.html">Camp HQ</a><a href="roblox.html">Roblox</a><a href="community.html">Community</a><a href="admin.html">🔒 Admin</a>
+  <a href="index.html">Play the game</a><a href="pitch.html">Pitch</a><a href="camp.html">Camp HQ</a><a href="community.html">Community</a><a href="admin.html">🔒 Admin</a>
  </header>
  <nav class="acts" id="acts" role="tablist" aria-label="Activities"></nav>
  <div class="wtabs" id="wtabs" aria-label="Open patients"></div>

@@ -86,13 +86,12 @@
  <div class="grp" data-g="comm"><button class="gb" aria-expanded="false" aria-controls="lhp-comm">💬 Community <span class="car" aria-hidden="true">▾</span></button>
   <div class="pn" id="lhp-comm" data-t="Community" hidden>
    <a href="community.html" data-p="community"><span class="i"><img src="brand/logos/lhh-discord-icon.svg" alt=""></span><b>Discord</b><span>Chat with heroes 13 and up</span></a>
-   <a href="roblox.html" data-p="roblox"><span class="i"><img src="brand/logos/lhh-roblox-servers-icon.svg" alt=""></span><b>Roblox servers</b><span>Play together on Maple Hospital</span></a>
   </div></div>
  <a class="lock" href="admin.html" title="Admin sign-in" aria-label="Admin sign-in">🔒</a>
  <button class="gb menu" aria-expanded="false" aria-controls="lhbar">☰ Menu</button>
 </div></header>
 <script>
-(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"],roblox:["roblox-servers","ROBLOX SERVERS"]};
+(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"]};
 const pg=(location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index";const s=SUB[pg];const h=document.querySelector("#lhbar .home");if(!s||!h)return;
 const sv=h.querySelector("svg");if(sv){const i=document.createElement("img");i.src="brand/logos/lhh-"+s[0]+"-icon.svg";i.alt="";sv.replaceWith(i);}const sm=h.querySelector("small");if(sm)sm.textContent=s[1];})();
 
@@ -577,13 +576,13 @@ td.hi{color:var(--hl);font-weight:800}
  </div>
  <aside class="vidcard" id="videos" aria-label="How-to videos">
   <span class="vt">🎬 Watch and learn</span>
-  <div class="vtabs" role="group" aria-label="Pick a video"><button type="button" data-vid="play" aria-pressed="true">▶ How to play</button><button type="button" data-vid="site" aria-pressed="false">🧭 Using the website</button><button type="button" data-vid="both" aria-pressed="false">🎮 Real life + Roblox</button></div>
+  <div class="vtabs" role="group" aria-label="Pick a video"><button type="button" data-vid="play" aria-pressed="true">▶ How to play</button><button type="button" data-vid="site" aria-pressed="false">🧭 Using the website</button></div>
   <video id="hvid" controls playsinline preload="metadata" poster="videos/how-to-play.jpg" src="videos/how-to-play.mp4" aria-describedby="hvc"></video>
   <p class="vc" id="hvc">About 2 minutes · Build your squad, turn on Team Play, take turns, talk it out and heal your patient.</p>
  </aside>
 </header>
 <script>
-(()=>{const V={play:["videos/how-to-play.mp4","videos/how-to-play.jpg","About 2 minutes · Build your squad, turn on Team Play, take turns, talk it out and heal your patient."],both:["videos/how-to-play-real-life-and-roblox.mp4","videos/how-to-play-real-life-and-roblox.jpg","About 1 minute · Play in real life with the app, then online in Maple Hospital on Roblox."],site:["videos/how-to-use-the-website.mp4","videos/how-to-use-the-website.jpg","About 2 minutes · A tour of the game and Team Play, the Workstation, Hero groups, Teen Heroes HQ, the Parent Portal, the Hero Box, Events, Camp HQ and Community."]};
+(()=>{const V={play:["videos/how-to-play.mp4","videos/how-to-play.jpg","About 2 minutes · Build your squad, turn on Team Play, take turns, talk it out and heal your patient."],site:["videos/how-to-use-the-website.mp4","videos/how-to-use-the-website.jpg","About 2 minutes · A tour of the game and Team Play, the Workstation, Hero groups, Teen Heroes HQ, the Parent Portal, the Hero Box, Events, Camp HQ and Community."]};
 const v=document.getElementById("hvid"),c=document.getElementById("hvc");document.querySelectorAll("[data-vid]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.vid;if(v.getAttribute("src")===V[k][0])return;document.querySelectorAll("[data-vid]").forEach(x=>x.setAttribute("aria-pressed",x===b));v.pause();v.setAttribute("poster",V[k][1]);v.setAttribute("src",V[k][0]);c.textContent=V[k][2];v.load();}));})();
 </script>
 <section id="play" class="stack">
@@ -803,7 +802,7 @@ function end(){
   return `<h3 class="win">Shift complete! ${esc(S.patient)} is feeling much better.</h3>
   <p class="irl" style="text-align:center">Hero break! Stretch, drink some water, and tell a grown-up your favorite part.</p>
   <div class="cards">${S.players.map(p=>{const j=JOBS[p.job];const st=Object.entries(p.done).filter(([b,d])=>d.length===j.m[b].steps.length).length;
-   return `<div class="cert"><span style="font-size:2.4rem">${j.ic}</span><b style="font-family:var(--display);font-size:1.3rem">${esc(p.name)}</b><span>Hero ${j.name} · ${TIERS[p.tier].name}</span><span class="stars">${"★".repeat(st)}${"☆".repeat(4-st)}</span><div>${lvChip(p)}</div><b class="stars">+${p.xpGain||0} XP</b><div>${(p.newBadges||[]).map(id=>{const b=BADGES.find(x=>x[0]===id);return `<span class="nb">${b[1]} ${b[2]}</span>`}).join("")}</div><button class="btn ghost" data-book="${S.players.indexOf(p)}">📖 Badge Book</button><small><a href="roblox.html">🏥 Play The Hero Shift on Roblox</a></small>${p.tier>=2?`<small>Next real step: ${esc(j.r[0])}</small>`:""}</div>`}).join("")}</div>
+   return `<div class="cert"><span style="font-size:2.4rem">${j.ic}</span><b style="font-family:var(--display);font-size:1.3rem">${esc(p.name)}</b><span>Hero ${j.name} · ${TIERS[p.tier].name}</span><span class="stars">${"★".repeat(st)}${"☆".repeat(4-st)}</span><div>${lvChip(p)}</div><b class="stars">+${p.xpGain||0} XP</b><div>${(p.newBadges||[]).map(id=>{const b=BADGES.find(x=>x[0]===id);return `<span class="nb">${b[1]} ${b[2]}</span>`}).join("")}</div><button class="btn ghost" data-book="${S.players.indexOf(p)}">📖 Badge Book</button>${p.tier>=2?`<small>Next real step: ${esc(j.r[0])}</small>`:""}</div>`}).join("")}</div>
   ${S.chest?`<p class="stars" style="text-align:center">🎁 Chest opened! Check your Badge Books.</p>`:`<div style="text-align:center"><button class="btn sun big-chest" id="chest">🎁 Open the Hero Chest</button></div>`}
   <div class="row"><button class="btn" id="again">Play another day</button><button class="btn ghost" id="swap">Swap jobs</button></div>`;
 }

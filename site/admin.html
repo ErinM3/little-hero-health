@@ -86,13 +86,12 @@
  <div class="grp" data-g="comm"><button class="gb" aria-expanded="false" aria-controls="lhp-comm">💬 Community <span class="car" aria-hidden="true">▾</span></button>
   <div class="pn" id="lhp-comm" data-t="Community" hidden>
    <a href="community.html" data-p="community"><span class="i"><img src="brand/logos/lhh-discord-icon.svg" alt=""></span><b>Discord</b><span>Chat with heroes 13 and up</span></a>
-   <a href="roblox.html" data-p="roblox"><span class="i"><img src="brand/logos/lhh-roblox-servers-icon.svg" alt=""></span><b>Roblox servers</b><span>Play together on Maple Hospital</span></a>
   </div></div>
  <a class="lock" href="admin.html" title="Admin sign-in" aria-label="Admin sign-in">🔒</a>
  <button class="gb menu" aria-expanded="false" aria-controls="lhbar">☰ Menu</button>
 </div></header>
 <script>
-(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"],roblox:["roblox-servers","ROBLOX SERVERS"]};
+(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"]};
 const pg=(location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index";const s=SUB[pg];const h=document.querySelector("#lhbar .home");if(!s||!h)return;
 const sv=h.querySelector("svg");if(sv){const i=document.createElement("img");i.src="brand/logos/lhh-"+s[0]+"-icon.svg";i.alt="";sv.replaceWith(i);}const sm=h.querySelector("small");if(sm)sm.textContent=s[1];})();
 
@@ -237,44 +236,15 @@ $("loginform").addEventListener("submit",async e=>{e.preventDefault();const now=
  finally{$("go").disabled=false;}});
 $("lock").onclick=()=>lock("Locked.");
 /* ---------- Console ---------- */
-let SV=null;const SKEY="lhh-admin-servers";
-async function loadServers(){try{const box=JSON.parse(localStorage.getItem(SKEY)||"null");if(box){SV=await open_(box);return;}}catch(e){}SV={servers:CTX.content.data.seedServers.map(s=>({...s,id:"s"+Math.random().toString(36).slice(2,8),created:Date.now()}))};}
-async function saveServers(){try{localStorage.setItem(SKEY,JSON.stringify(await seal(SV)));}catch(e){toast("Couldn't save on this device. Use Export to keep a copy.");}}
 async function start(){const c=$("console"),owner=CTX.role==="owner";
  $("loginform").hidden=true;$("who").hidden=false;$("who").textContent=owner?"👑 App owner":"🗂️ App administrator";$("lock").hidden=false;c.hidden=false;
  c.innerHTML=CTX.content.html;if(!owner)c.querySelectorAll("[data-owner]").forEach(x=>x.remove());
  c.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{c.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));c.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);});
  c.addEventListener("click",onClick);c.addEventListener("input",e=>{if(e.target.closest("#calc-in,#val-in"))econCalc();});
- await loadServers();renderServers();renderEcon();resetIdle();}
-function renderServers(){const box=$("servers");if(!box)return;const owner=CTX.role==="owner",me=owner?"App owner":"App administrator";
- box.innerHTML=`<div class="row between"><h2>Roblox servers</h2><span class="muted">${SV.servers.length} server${SV.servers.length===1?"":"s"}</span></div>
- <p class="muted">Your The Hero Shift private servers inside Maple Hospital. Links are encrypted on this device and only appear after sign-in. Share them only with families and camps who have given consent; if a link leaks, make a new one on Roblox and update it here.</p>
- <div class="srv">${SV.servers.map(s=>`<div class="sv ${s.status==="Paused"?"paused":""}"><div class="row between"><b>${esc(s.name)}</b><span class="row"><span class="pill ${s.status==="Open"?"":"y"}">${esc(s.status)}</span><span class="pill">${esc(s.access)}</span></span></div>
-  <span class="muted">Made by ${esc(s.host)}${s.max?" · up to "+esc(s.max)+" players":""}${s.when?" · "+esc(s.when):""}</span>${s.notes?`<span>${esc(s.notes)}</span>`:""}
-  ${s.code?`<span>📱 In-game server: <span class="link">${s.show?esc(s.code):"•••• hidden ••••"}</span></span>`:""}${s.link?`<span>🔗 Roblox link: <span class="link" data-mask="${s.id}">${s.show?esc(s.link):"•••••••• hidden ••••••••"}</span></span>`:""}${!s.link&&!s.code?`<span class="muted">No join details yet. Add your in-game server code or name, or a Roblox private server link.</span>`:""}
-  <div class="row">${s.link||s.code?`<button class="btn s" data-a="show" data-id="${s.id}">${s.show?"Hide details":"Show details"}</button><button class="btn s" data-a="copy" data-id="${s.id}">Copy invite</button>`:""}<button class="btn s" data-a="edit" data-id="${s.id}">Edit</button><button class="btn s" data-a="pause" data-id="${s.id}">${s.status==="Open"?"Pause":"Open"}</button>${owner||s.host===me?`<button class="btn s" data-a="del" data-id="${s.id}">Delete</button>`:""}</div></div>`).join("")}</div>
- <div class="card" style="background:var(--well)"><h3 id="sf-title">Add a server</h3><input type="hidden" id="sf-id"><div class="fr"><label class="f">Server name<input id="sf-name" placeholder="e.g. Camp Lincoln · Week 4"></label><label class="f">Made by<input id="sf-host" value="${esc(me)}"></label><label class="f">Who can join<select id="sf-access"><option>Invite only</option><option>Camp group</option><option>Families with the link</option></select></label><label class="f">Max players<input id="sf-max" type="number" min="1" placeholder="e.g. 20"></label><label class="f">When<input id="sf-when" placeholder="e.g. Fridays 3–4pm"></label></div>
- <label class="f">In-game server code or name (Maple Hospital phone → Servers)<input id="sf-code" placeholder="e.g. LITTLEHERO or the code shown in the game" spellcheck="false" autocomplete="off"></label><label class="f">Roblox private server link (optional)<input id="sf-link" placeholder="https://www.roblox.com/…" spellcheck="false" autocomplete="off"></label><label class="f">Notes<input id="sf-notes" placeholder="Age group, staff on duty, rules…"></label><p class="msg" id="sf-m"></p>
- <div class="row"><button class="btn" data-a="savesrv">Save server</button><button class="btn s" data-a="clearsrv">Clear</button></div></div>
- <div class="row"><button class="btn s" data-a="export">Export servers (encrypted)</button><button class="btn s" data-a="import">Import servers</button></div><div id="sv-io"></div>`;}
-function fillForm(s){$("sf-title").textContent=s?"Edit server":"Add a server";$("sf-id").value=s?s.id:"";["name","host","access","max","when","code","link","notes"].forEach(k=>{const el=$("sf-"+k);if(el)el.value=s?(s[k]||""):(k==="host"?(CTX.role==="owner"?"App owner":"App administrator"):k==="access"?"Invite only":"");});$("sf-name").focus();}
-async function onClick(e){const b=e.target.closest("[data-a]");if(!b||!CTX)return;const a=b.dataset.a,s=SV.servers.find(x=>x.id===b.dataset.id);
- if(a==="show"){s.show=!s.show;renderServers();}
- else if(a==="copy"){copyText(`Join our The Hero Shift server on Maple Hospital: ${s.name}\n${s.code?`In the game, tap the phone, open Servers and join: ${s.code}\n`:""}${s.link?`Or use this link: ${s.link}\n`:""}Please use your family's Roblox account and hero name only.`,"Invite");}
- else if(a==="edit"){fillForm(s);}
- else if(a==="clearsrv"){fillForm(null);}
- else if(a==="pause"){s.status=s.status==="Open"?"Paused":"Open";await saveServers();renderServers();}
- else if(a==="del"){if(b.dataset.confirm!=="1"){b.dataset.confirm="1";b.textContent="Tap again to delete";setTimeout(()=>{if(b.isConnected){b.dataset.confirm="";b.textContent="Delete";}},3000);return;}SV.servers=SV.servers.filter(x=>x!==s);await saveServers();renderServers();toast("Server deleted.");}
- else if(a==="savesrv"){const v=k=>$("sf-"+k).value.trim(),name=v("name"),link=v("link");if(!name){$("sf-m").textContent="Give the server a name.";return;}
-  if(link){let ok=false;try{const u=new URL(link);ok=u.protocol==="https:"&&(u.hostname==="roblox.com"||u.hostname.endsWith(".roblox.com"));}catch(err){}if(!ok){$("sf-m").textContent="Paste a link from roblox.com (it starts with https://www.roblox.com/).";return;}}
-  const id=v("id"),rec={name,host:v("host")||"App administrator",access:v("access"),max:v("max"),when:v("when"),code:v("code"),link,notes:v("notes")};
-  if(id){Object.assign(SV.servers.find(x=>x.id===id),rec);}else SV.servers.push({...rec,id:"s"+Math.random().toString(36).slice(2,8),status:"Open",created:Date.now()});
-  await saveServers();renderServers();toast(id?"Server updated.":"Server added.");}
- else if(a==="export"){const box=await seal(SV),txt="LHH-SERVERS:"+btoa(JSON.stringify(box));$("sv-io").innerHTML=`<label class="f">Encrypted server list. Safe to send to another administrator; it only opens after sign-in.<textarea id="sv-out" readonly style="min-height:110px">${esc(txt)}</textarea></label><button class="btn s" data-a="copyout">Copy</button>`;}
- else if(a==="copyout"){const t=$("sv-out");copyText(t.value,"Server list",t);}
- else if(a==="import"){$("sv-io").innerHTML=`<label class="f">Paste an exported server list<textarea id="sv-in" style="min-height:110px"></textarea></label><p class="msg" id="sv-m"></p><button class="btn" data-a="doimport">Import and merge</button>`;}
- else if(a==="doimport"){try{const raw=$("sv-in").value.trim().replace(/^LHH-SERVERS:/,"");const got=await open_(JSON.parse(atob(raw)));let n=0;got.servers.forEach(s=>{if(!SV.servers.some(x=>x.id===s.id)){SV.servers.push(s);n++;}});await saveServers();renderServers();toast(`${n} server${n===1?"":"s"} imported.`);}catch(err){$("sv-m").textContent="That list couldn't be opened. Check you copied all of it.";}}
- else if(a==="check"){checkCode();}
+ {const sp=$("servers"),pn=sp&&sp.closest("[data-panel]");if(pn){c.querySelectorAll(`[data-tab="${pn.dataset.panel}"]`).forEach(x=>x.remove());pn.remove();}else if(sp)sp.remove();}
+ renderEcon();resetIdle();}
+async function onClick(e){const b=e.target.closest("[data-a]");if(!b||!CTX)return;const a=b.dataset.a;
+ if(a==="check"){checkCode();}
  else if(a==="sample"){const d=CTX.content.data;$("ck-code").value=heroCode($("ck-j").value,$("ck-l").value);checkCode();}
  else if(a==="copyblock"){const t=$(b.dataset.t);copyText(t.tagName==="PRE"?t.textContent:t.value,b.dataset.l||"Text",t);}}
 /* ---------- Hero Code tools ---------- */
