@@ -86,13 +86,12 @@
  <div class="grp" data-g="comm"><button class="gb" aria-expanded="false" aria-controls="lhp-comm">💬 Community <span class="car" aria-hidden="true">▾</span></button>
   <div class="pn" id="lhp-comm" data-t="Community" hidden>
    <a href="community.html" data-p="community"><span class="i"><img src="brand/logos/lhh-discord-icon.svg" alt=""></span><b>Discord</b><span>Chat with heroes 13 and up</span></a>
-   <a href="roblox.html" data-p="roblox"><span class="i"><img src="brand/logos/lhh-roblox-servers-icon.svg" alt=""></span><b>Roblox servers</b><span>Play together on Maple Hospital</span></a>
   </div></div>
  <a class="lock" href="admin.html" title="Admin sign-in" aria-label="Admin sign-in">🔒</a>
  <button class="gb menu" aria-expanded="false" aria-controls="lhbar">☰ Menu</button>
 </div></header>
 <script>
-(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"],roblox:["roblox-servers","ROBLOX SERVERS"]};
+(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"]};
 const pg=(location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index";const s=SUB[pg];const h=document.querySelector("#lhbar .home");if(!s||!h)return;
 const sv=h.querySelector("svg");if(sv){const i=document.createElement("img");i.src="brand/logos/lhh-"+s[0]+"-icon.svg";i.alt="";sv.replaceWith(i);}const sm=h.querySelector("small");if(sm)sm.textContent=s[1];})();
 
@@ -191,7 +190,7 @@ textarea{width:100%;min-height:220px;resize:vertical}
 
 <style>.chcats{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.chcat ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.chcat li{display:grid;gap:0}.chcat code{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:.92rem}.chcat li span{font-size:.85rem;opacity:.85}</style>
 <div class="wrap">
-<div class="top"><nav aria-label="Pages"><a href="index.html">Game</a><a href="camp.html">Camp HQ</a><a href="workstation.html">Workstation</a><a href="roblox.html">Roblox</a><a href="pitch.html">Pitch</a><a href="admin.html">🔒 Admin</a></nav><div class="bgt" role="group" aria-label="Background"><button data-bg="blue">Blue</button><button data-bg="white">White</button></div></div>
+<div class="top"><nav aria-label="Pages"><a href="index.html">Game</a><a href="camp.html">Camp HQ</a><a href="workstation.html">Workstation</a><a href="pitch.html">Pitch</a><a href="admin.html">🔒 Admin</a></nav><div class="bgt" role="group" aria-label="Background"><button data-bg="blue">Blue</button><button data-bg="white">White</button></div></div>
 
 <header class="hero">
  <span class="eyebrow">The Hero Shift Community</span>

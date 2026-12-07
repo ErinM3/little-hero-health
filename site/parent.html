@@ -86,13 +86,12 @@
  <div class="grp" data-g="comm"><button class="gb" aria-expanded="false" aria-controls="lhp-comm">💬 Community <span class="car" aria-hidden="true">▾</span></button>
   <div class="pn" id="lhp-comm" data-t="Community" hidden>
    <a href="community.html" data-p="community"><span class="i"><img src="brand/logos/lhh-discord-icon.svg" alt=""></span><b>Discord</b><span>Chat with heroes 13 and up</span></a>
-   <a href="roblox.html" data-p="roblox"><span class="i"><img src="brand/logos/lhh-roblox-servers-icon.svg" alt=""></span><b>Roblox servers</b><span>Play together on Maple Hospital</span></a>
   </div></div>
  <a class="lock" href="admin.html" title="Admin sign-in" aria-label="Admin sign-in">🔒</a>
  <button class="gb menu" aria-expanded="false" aria-controls="lhbar">☰ Menu</button>
 </div></header>
 <script>
-(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"],roblox:["roblox-servers","ROBLOX SERVERS"]};
+(()=>{const SUB={workstation:["hospital-workspace","HOSPITAL WORKSPACE"],events:["events","EVENTS"],camp:["camps","CAMPS"],community:["discord","DISCORD"]};
 const pg=(location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index";const s=SUB[pg];const h=document.querySelector("#lhbar .home");if(!s||!h)return;
 const sv=h.querySelector("svg");if(sv){const i=document.createElement("img");i.src="brand/logos/lhh-"+s[0]+"-icon.svg";i.alt="";sv.replaceWith(i);}const sm=h.querySelector("small");if(sm)sm.textContent=s[1];})();
 
@@ -205,7 +204,7 @@ const jget=k=>safe(()=>JSON.parse(localStorage.getItem(k)||"null"));
 const jset=(k,v)=>safe(()=>localStorage.setItem(k,JSON.stringify(v)));
 const root=$("portal");
 const AV=["🦸","🧸","🦊","🐯","🐼","🦄","🐸","🐧","🚀","⭐","🦖","🐶"];
-const ALLOW=[["puzzles","🧩 Puzzle Lab"],["biscuit","🧸 Talk to Biscuit"],["workstation","🏥 Hospital Workstation"],["advanced","⚪ Advanced mode in the workstation"],["keys","🔑 Join hospitals with keys"],["community","💬 Discord links (Discord is 13 and up)"],["roblox","🎮 Roblox links"]];
+const ALLOW=[["puzzles","🧩 Puzzle Lab"],["biscuit","🧸 Talk to Biscuit"],["workstation","🏥 Hospital Workstation"],["advanced","⚪ Advanced mode in the workstation"],["keys","🔑 Join hospitals with keys"],["community","💬 Discord links (Discord is 13 and up)"]];
 const LIMITS=[[0,"No daily limit"],[15,"15 minutes a day"],[30,"30 minutes a day"],[45,"45 minutes a day"],[60,"1 hour a day"],[90,"1½ hours a day"],[120,"2 hours a day"],[180,"3 hours a day"]];
 const PRESETS=["5 more minutes!","Dinner time! 🍽️","Great job, hero! ⭐","Time to clean up 🧹","Come find me, please","Bedtime soon 🌙"];
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};

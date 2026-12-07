@@ -7,9 +7,9 @@
 const ME=document.currentScript;const AREA=(ME&&ME.dataset.area)||"game";const PORTAL=AREA==="portal";
 const FK="ths-family",UK="ths-family-usage",SK="ths-family-status";
 const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const AREAS={game:["The hospital game","🩹"],puzzles:["the Puzzle Lab","🧩"],biscuit:["Talk to Biscuit","🧸"],workstation:["the Hospital Workstation","🏥"],heroes:["Hero groups","🦸"],teen:["Teen Heroes HQ","🩺"],community:["Discord","💬"],roblox:["Roblox","🎮"],portal:["the Parent Portal","👪"]};
-const ALLOWKEY={puzzles:"puzzles",biscuit:"biscuit",workstation:"workstation",community:"community",roblox:"roblox"};
-const DEF={paused:false,pauseMsg:"",limit:0,bed:{on:false,from:"20:00",to:"07:00"},lockAge:false,allow:{puzzles:true,biscuit:true,workstation:true,advanced:true,community:false,roblox:false,keys:true},v:0};
+const AREAS={game:["The hospital game","🩹"],puzzles:["the Puzzle Lab","🧩"],biscuit:["Talk to Biscuit","🧸"],workstation:["the Hospital Workstation","🏥"],heroes:["Hero groups","🦸"],teen:["Teen Heroes HQ","🩺"],community:["Discord","💬"],portal:["the Parent Portal","👪"]};
+const ALLOWKEY={puzzles:"puzzles",biscuit:"biscuit",workstation:"workstation",community:"community"};
+const DEF={paused:false,pauseMsg:"",limit:0,bed:{on:false,from:"20:00",to:"07:00"},lockAge:false,allow:{puzzles:true,biscuit:true,workstation:true,advanced:true,community:false,keys:true},v:0};
 const GROUPS={little:[0,"Little Heroes","5 to 11"],junior:[1,"Junior Heroes","12 to 15"],senior:[2,"Senior Heroes","16 to 18"]};
 const safe=f=>{try{return f()}catch(e){return undefined}};
 const jget=k=>safe(()=>JSON.parse(localStorage.getItem(k)||"null"));
@@ -144,7 +144,7 @@ function tick(){if(PORTAL)return;const f=load();if(!f)return;if(cur)return;if(do
 setInterval(tick,10000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){const u=usage();u.last=Date.now();saveU(u);enforce();status({})}});
 document.addEventListener("click",e=>{if(PORTAL)return;const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;const f=load();if(!f)return;const h=a.getAttribute("href")||"";
- const which=/community\.html|discord\.(gg|com)/i.test(h)?"community":/roblox\.html|roblox\.com/i.test(h)?"roblox":/games\.html/.test(h)?"puzzles":/biscuit\.html/.test(h)?"biscuit":/workstation\.html/.test(h)?"workstation":"";
+ const which=/community\.html|discord\.(gg|com)/i.test(h)?"community":/games\.html/.test(h)?"puzzles":/biscuit\.html/.test(h)?"biscuit":/workstation\.html/.test(h)?"workstation":"";
  if(which&&f.settings.allow[which]===false){e.preventDefault();toast("🔒 "+AREAS[which][0].replace(/^the /,"")+" is turned off by your grown-up.")}},true);
 
 /* ---------- Status ---------- */
