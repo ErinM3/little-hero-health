@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="js/accounts-config.js"></script>
+<script src="js/features.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Hero Shift Admin</title>
 <meta name="description" content="The Hero Shift: the in-real-life hospital role-play game.">
@@ -239,6 +240,7 @@ $("lock").onclick=()=>lock("Locked.");
 async function start(){const c=$("console"),owner=CTX.role==="owner";
  $("loginform").hidden=true;$("who").hidden=false;$("who").textContent=owner?"👑 App owner":"🗂️ App administrator";$("lock").hidden=false;c.hidden=false;
  c.innerHTML=CTX.content.html;if(!owner)c.querySelectorAll("[data-owner]").forEach(x=>x.remove());
+ addSwitches(c);
  c.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{c.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));c.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);});
  c.addEventListener("click",onClick);c.addEventListener("input",e=>{if(e.target.closest("#calc-in,#val-in"))econCalc();});
  {const sp=$("servers"),pn=sp&&sp.closest("[data-panel]");if(pn){c.querySelectorAll(`[data-tab="${pn.dataset.panel}"]`).forEach(x=>x.remove());pn.remove();}else if(sp)sp.remove();}
@@ -247,6 +249,31 @@ async function onClick(e){const b=e.target.closest("[data-a]");if(!b||!CTX)retur
  if(a==="check"){checkCode();}
  else if(a==="sample"){const d=CTX.content.data;$("ck-code").value=heroCode($("ck-j").value,$("ck-l").value);checkCode();}
  else if(a==="copyblock"){const t=$(b.dataset.t);copyText(t.tagName==="PRE"?t.textContent:t.value,b.dataset.l||"Text",t);}}
+/* ---------- Beta switches (preview on this device; save for everyone only when accounts are on) ---------- */
+function addSwitches(c){const F=window.THSFeatures;if(!F)return;
+ const box=document.createElement("div");box.className="card";box.id="sw";box.dataset.panel="switches";
+ const tabs=c.querySelector(".tabs"),panels=c.querySelectorAll("[data-panel]");
+ if(tabs&&panels.length){const b=document.createElement("button");b.type="button";b.dataset.tab="switches";b.setAttribute("role","tab");b.setAttribute("aria-selected","false");b.textContent="🎚️ Beta switches";tabs.appendChild(b);box.hidden=true;panels[panels.length-1].after(box);}
+ else c.appendChild(box);
+ const BETA={games:false,biscuit:false,heroes:false,join:false,teen:false,workstation:false,parent:false,community:false};
+ let pick=F.now();
+ const sess=()=>{try{const a=JSON.parse(localStorage.getItem("ths-acct-adult")||"null");return a&&a.session||"";}catch(e){return "";}};
+ function draw(){const live=F.live(),changed=F.list.filter(f=>pick[f.key]!==live[f.key]);
+  box.innerHTML=`<span class="eyebrow">Beta switches</span><h2>Turn parts of the site on or off</h2>
+  <p class="muted">Flip a switch to <b>preview</b> the site with that part off. A preview only changes <b>this device</b>. Open any page to see it: parts that are off leave the menu and show a "Coming soon" screen.</p>
+  <div class="row"><button class="btn s" type="button" data-sw="beta">Preview the beta set</button><button class="btn s" type="button" data-sw="all">All on</button><button class="btn s" type="button" data-sw="live">Back to what everyone sees</button><a href="index.html" target="_blank" rel="noopener">Open the site ↗</a></div>
+  <div class="tw"><table><thead><tr><th>Part of the site</th><th>Everyone sees</th><th>Preview here</th></tr></thead><tbody>${F.list.map(f=>`<tr><td><b>${esc(f.name)}</b><br><span class="muted">${esc(f.about)}</span></td><td><span class="pill${live[f.key]?"":" y"}">${live[f.key]?"On":"Off"}</span></td><td><label class="row" style="gap:6px"><input type="checkbox" style="width:auto;transform:scale(1.4)" data-k="${f.key}" ${pick[f.key]?"checked":""}> ${pick[f.key]?"On":"Off"}</label></td></tr>`).join("")}</tbody></table></div>
+  <h3>Make it count for everyone</h3>
+  ${!changed.length?`<p class="muted">Your switches match what everyone sees. Nothing to send.</p>`:F.serverOn()?`<p>${changed.length} change${changed.length>1?"s":""} from what everyone sees. Saving changes the site for everyone straight away.</p><div class="row"><button class="btn" type="button" data-sw="save">Save for everyone</button></div><p class="msg" id="sw-m" role="alert"></p>`:
+  `<p>${changed.length} change${changed.length>1?"s":""} from what everyone sees. The accounts service is off, so switches for everyone live in one settings file, <code>site/js/features.js</code>. Copy these settings and send them to Claude: they go in as a <b>[Needs Antony]</b> pull request, and change the site once Antony says yes.</p><pre id="sw-file">${esc(F.fileText(pick))}</pre><div class="row"><button class="btn" type="button" data-a="copyblock" data-t="sw-file" data-l="Settings">Copy settings</button></div>`}`;}
+ box.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;pick[k]=e.target.checked;F.setPreview(pick);draw();});
+ box.addEventListener("click",async e=>{const b=e.target.closest("[data-sw]");if(!b)return;const a=b.dataset.sw;
+  if(a==="beta"){pick=Object.assign(F.live(),BETA);F.setPreview(pick);draw();toast("Previewing the beta set on this device.");}
+  else if(a==="all"){pick=Object.fromEntries(F.list.map(f=>[f.key,true]));F.setPreview(pick);draw();}
+  else if(a==="live"){F.clearPreview();pick=F.now();draw();toast("Preview stopped.");}
+  else if(a==="save"){const m=$("sw-m");if(!sess()){m.textContent="Sign in on the Family accounts page with an admin account first.";return;}
+   b.disabled=true;m.textContent="Saving…";try{await F.save(pick,sess());pick=F.now();draw();toast("Saved for everyone.");}catch(err){m.textContent=err.message;b.disabled=false;}}});
+ draw();}
 /* ---------- Hero Code tools ---------- */
 function chk4(t){let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}let o="";for(let i=0;i<4;i++){o+="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[h%32];h=Math.floor(h/32);}return o;}
 const heroCode=(j,l)=>`LH-${j}-L${l}-${chk4(j+"|"+l+"|"+CTX.content.data.salt)}`;

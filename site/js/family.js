@@ -5,6 +5,8 @@
    The kid device talks directly to linked parent devices with PeerJS (WebRTC). Nothing is stored on a server. */
 (()=>{"use strict";
 const ME=document.currentScript;const AREA=(ME&&ME.dataset.area)||"game";const PORTAL=AREA==="portal";
+/* Beta switch: while the Parent Portal is switched off (js/features.js), kid pages don't ask for it. */
+if(!PORTAL&&window.THSFeatures&&window.THSFeatures.now().parent===false)return;
 const FK="ths-family",UK="ths-family-usage",SK="ths-family-status";
 const ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const AREAS={game:["The hospital game","🩹"],puzzles:["the Puzzle Lab","🧩"],biscuit:["Talk to Biscuit","🧸"],workstation:["the Hospital Workstation","🏥"],heroes:["Hero groups","🦸"],teen:["Teen Heroes HQ","🩺"],community:["Discord","💬"],portal:["the Parent Portal","👪"]};

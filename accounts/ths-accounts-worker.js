@@ -18,6 +18,8 @@
 const ALLOWED = ["https://theheroshift.com", "https://www.theheroshift.com"];
 const DAY = 86400000;
 const AREAS = ["game", "workstation", "rooms", "camp"];
+const FEATURE_KEYS = ["games", "biscuit", "heroes", "join", "teen", "workstation", "shop", "parent", "events", "camp", "pitch", "community"];
+async function features(env) { const r = await one(env, "SELECT v FROM settings WHERE k='features'"); try { return r ? JSON.parse(r.v) : {}; } catch (e) { return {}; } }
 const DEFAULTS = { limit: 60, bedStart: "20:30", bedEnd: "07:00", paused: false, areas: { game: true, workstation: true, rooms: true, camp: true }, bonus: null };
 
 export default {
@@ -192,6 +194,14 @@ async function route(req, env, url) {
   }
 
   // Admins: members, sign-in history, letters
+  // Beta switches: which parts of the site are on. Anyone can read them; only admins can change them.
+  if (p === "/api/features" && m === "GET") return json({ features: await features(env) });
+  if (p === "/api/admin/features" && m === "POST") {
+    const u = await admin(req, env), b = await body(req), f = {};
+    for (const k of FEATURE_KEYS) if (typeof (b.features || {})[k] === "boolean") f[k] = b.features[k];
+    await run(env, "INSERT OR REPLACE INTO settings(k,v,by,at) VALUES('features',?,?,?)", JSON.stringify(f), u.email, now());
+    return json({ ok: true, features: f });
+  }
   if (p === "/api/admin/members" && m === "GET") {
     await admin(req, env);
     const rows = await all(env, "SELECT u.*, f.name AS family, (SELECT COUNT(*) FROM kids k WHERE k.family_id=u.family_id) AS kids FROM users u LEFT JOIN families f ON f.id=u.family_id ORDER BY u.created DESC");

@@ -62,3 +62,10 @@ Before you share it with other families
     device, so it's stronger for that.
 
 Never put SESSION_SECRET or the ZeptoMail token in GitHub, Discord, Notion or a chat.
+
+BETA SWITCHES (turning parts of the site on or off)
+- While accounts are off: what everyone sees is set in site/js/features.js. Changes go in as a
+  "[Needs Antony]" pull request. The admin console's Beta switches tab only previews on one device.
+- Once accounts are on: run schema.sql again (it adds the "settings" table). Then an admin who is
+  signed in on the Family accounts page can press "Save for everyone" in the Beta switches tab,
+  and it changes the site for everyone straight away. Saved switches win over features.js.

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS usage    (kid_id TEXT, day TEXT, minutes INTEGER DEFA
 CREATE TABLE IF NOT EXISTS asks     (id TEXT PRIMARY KEY, kid_id TEXT, family_id TEXT, what TEXT, detail TEXT DEFAULT '', created INTEGER, status TEXT);
 CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, n INTEGER, reset INTEGER);
 CREATE TABLE IF NOT EXISTS logins   (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, kind TEXT, user_id TEXT, kid_id TEXT, family_id TEXT, label TEXT);
+CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT, by TEXT, at INTEGER);
 CREATE INDEX IF NOT EXISTS logins_at ON logins(at);
 CREATE INDEX IF NOT EXISTS users_family ON users(family_id);
 CREATE INDEX IF NOT EXISTS kids_family ON kids(family_id);
