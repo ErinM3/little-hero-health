@@ -188,6 +188,26 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar .track{height:12px;border-radius:999px;background:var(--well);overflow:hidden}.bar .fill{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--sun))}
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #ck-res .ok{color:var(--hl);font-weight:800}
+/* ---------- Admin portal layout (sidebar + sections) ---------- */
+body.unlocked .wrap{max-width:1240px}
+.portal{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
+.side{position:sticky;top:74px;display:grid;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;max-height:calc(100vh - 90px);overflow:auto}
+:root[data-bg="blue"] .side{border-width:2px}
+.side .grp{display:grid;gap:2px}.side .grp>span{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:4px 8px}
+.side button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-weight:700;color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center}
+.side button:hover{background:var(--well)}.side button[aria-selected="true"]{background:var(--hl);color:var(--btn-ink)}
+:root[data-bg="blue"] .side button[aria-selected="true"]{color:#0A2A6B}
+.side button .ct{margin-left:auto;background:var(--sun);color:#0A2A6B;border-radius:999px;font-size:.72rem;padding:0 7px}
+.pmain{display:grid;gap:16px;min-width:0}.pmain>[data-panel]{min-width:0}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.st2{background:var(--well);border-radius:12px;padding:14px;display:grid;gap:6px;border-left:5px solid var(--line)}
+.st2.on{border-left-color:#1E9E5A}.st2.off{border-left-color:#C98A00}.st2 b{font-size:1.05rem}.st2 .muted{font-size:.85rem}
+.st2 .lv{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}.st2.on .lv{color:#1E9E5A}.st2.off .lv{color:#C98A00}
+:root[data-bg="blue"] .st2.on .lv{color:#7CF0A8}:root[data-bg="blue"] .st2.off .lv{color:var(--sun)}
+.prl{display:grid;gap:8px}.prl a{display:grid;gap:2px;background:var(--well);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink)}.prl a b{color:var(--hl)}
+.pframe{width:100%;height:75vh;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+@media (max-width:820px){.portal{grid-template-columns:1fr}.side{position:static;max-height:none}.side .grp{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.side .grp>span{grid-column:1/-1}}
+
 .secret .stack{display:grid;gap:14px}
 </style>
 
@@ -225,7 +245,7 @@ async function seal(obj){const iv=crypto.getRandomValues(new Uint8Array(12));con
 async function open_(box){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},CTX.key,b64(box.ct));return JSON.parse(new TextDecoder().decode(pt));}
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2300);}
 function copyText(txt,label,el){const sel=()=>{if(el&&el.select){el.focus();el.select();}toast("Press Ctrl+C or ⌘C to copy.");};try{navigator.clipboard.writeText(txt).then(()=>toast(label+" copied."),sel);}catch(e){sel();}}
-function lock(msg){CTX=null;$("console").innerHTML="";$("console").hidden=true;$("loginform").hidden=false;$("who").hidden=true;$("lock").hidden=true;$("p").value="";$("m").textContent=msg||"";clearTimeout(idle);$("p").focus();}
+function lock(msg){CTX=null;document.body.classList.remove("unlocked");$("console").innerHTML="";$("console").hidden=true;$("loginform").hidden=false;$("who").hidden=true;$("lock").hidden=true;$("p").value="";$("m").textContent=msg||"";clearTimeout(idle);$("p").focus();}
 function resetIdle(){clearTimeout(idle);idle=setTimeout(()=>lock("Locked after 15 minutes without activity."),15*60*1000);}
 ["click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(CTX)resetIdle();}));
 $("loginform").addEventListener("submit",async e=>{e.preventDefault();const now=Date.now();
@@ -241,6 +261,7 @@ async function start(){const c=$("console"),owner=CTX.role==="owner";
  $("loginform").hidden=true;$("who").hidden=false;$("who").textContent=owner?"👑 App owner":"🗂️ App administrator";$("lock").hidden=false;c.hidden=false;
  c.innerHTML=CTX.content.html;if(!owner)c.querySelectorAll("[data-owner]").forEach(x=>x.remove());
  addSwitches(c);
+ buildPortal(c);
  c.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{c.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));c.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);});
  c.addEventListener("click",onClick);c.addEventListener("input",e=>{if(e.target.closest("#calc-in,#val-in"))econCalc();});
  {const sp=$("servers"),pn=sp&&sp.closest("[data-panel]");if(pn){c.querySelectorAll(`[data-tab="${pn.dataset.panel}"]`).forEach(x=>x.remove());pn.remove();}else if(sp)sp.remove();}
@@ -249,6 +270,86 @@ async function onClick(e){const b=e.target.closest("[data-a]");if(!b||!CTX)retur
  if(a==="check"){checkCode();}
  else if(a==="sample"){const d=CTX.content.data;$("ck-code").value=heroCode($("ck-j").value,$("ck-l").value);checkCode();}
  else if(a==="copyblock"){const t=$(b.dataset.t);copyText(t.tagName==="PRE"?t.textContent:t.value,b.dataset.l||"Text",t);}}
+/* ---------- Admin portal: everything in one place ---------- */
+function buildPortal(c){const owner=CTX.role==="owner";document.body.classList.add("unlocked");
+ const oldTabs=c.querySelector(".tabs"),oldPanels=[...c.querySelectorAll("[data-panel]")];
+ const toolBtns=oldTabs?[...oldTabs.querySelectorAll("[data-tab]")].filter(b=>b.dataset.tab!=="switches"):[];
+ const leftovers=[...c.children].filter(x=>x!==oldTabs&&!oldPanels.includes(x));
+ const P=(id,html)=>{const d=document.createElement("div");d.className="card";d.dataset.panel=id;d.innerHTML=html;return d;};
+ const NEW=[
+  ["overview","🏠","Overview",P("overview",`<span class="eyebrow">Admin portal</span><h2>Everything at a glance</h2><p class="muted">What's on, what's off, and what's waiting for Antony. Statuses are read live from the site.</p><div class="stat" id="pt-stat"><p class="muted">Checking…</p></div><h3>Waiting for Antony</h3><div class="prl" id="pt-prs-mini"><p class="muted">Checking GitHub…</p></div><h3>Quick links</h3><div class="links">
+   <a href="index.html" target="_blank" rel="noopener"><b>🎮 The game</b><span class="muted">theheroshift.com</span></a>
+   <a href="camp.html" target="_blank" rel="noopener"><b>🏕️ Camp HQ</b><span class="muted">Sessions, check-in, squads</span></a>
+   <a href="events.html" target="_blank" rel="noopener"><b>🎟️ Events staff</b><span class="muted">Add events, check tickets</span></a>
+   <a href="members.html" target="_blank" rel="noopener"><b>👑 Members admin</b><span class="muted">Needs accounts switched on</span></a>
+   <a href="account.html" target="_blank" rel="noopener"><b>👤 Family accounts</b><span class="muted">Sign up and sign in</span></a>
+   <a href="parent.html" target="_blank" rel="noopener"><b>👪 Parent Portal</b><span class="muted">Play rules on a device</span></a>
+   <a href="terms.html" target="_blank" rel="noopener"><b>📜 Beta terms</b><span class="muted">Live once approved</span></a>
+   <a href="https://github.com/ErinM3/little-hero-health" target="_blank" rel="noopener"><b>🐙 GitHub project</b><span class="muted">Code and pull requests</span></a></div>`)],
+  ["approvals","✅","Waiting for Antony",P("approvals",`<span class="eyebrow">Approvals</span><h2>Waiting for Antony</h2><p class="muted">Every change Harry asks for waits here as a <b>[Needs Antony]</b> pull request. Antony approves by merging it on GitHub, or by saying yes to Claude himself. Nothing goes live until he does.</p><div class="prl" id="pt-prs"><p class="muted">Checking GitHub…</p></div><p class="muted">Decisions that aren't code (accounts, Square, DNS, letters) are on Dad's list.</p>`)],
+  ["members","👥","Members",P("members",`<span class="eyebrow">Members</span><h2>Members and admins</h2><div id="pt-mem"></div>`)],
+  ["feedback","📋","Feedback",P("feedback",`<span class="eyebrow">Beta feedback</span><h2>Feedback answers</h2><p class="muted">The two beta Google Forms send every answer to one Google Sheet in Antony's Drive. Paste the links once and they're kept on this device.</p><div class="fr">
+   <label class="f">Answers sheet link<input id="fb-sheet" placeholder="https://docs.google.com/spreadsheets/…"></label>
+   <label class="f">Form 1 (families) link<input id="fb-f1" placeholder="https://docs.google.com/forms/…"></label>
+   <label class="f">Form 2 (public) link<input id="fb-f2" placeholder="https://docs.google.com/forms/…"></label></div>
+   <div class="row"><button class="btn" type="button" id="fb-save">Save links</button><span class="muted" id="fb-m"></span></div><div class="links" id="fb-links"></div>
+   <p class="muted">Each Friday: read new answers, note the average "How fun" score, the % who'd play again, and the top 3 confusing things.</p>`)],
+  ["stats","📈","Site stats",P("stats",`<span class="eyebrow">Site stats</span><h2>Visitors and plays</h2><div id="pt-stats"></div>`)],
+  ["privacy","🔐","Data & terms",P("privacy",`<span class="eyebrow">Data & terms</span><h2>Data choices and beta terms</h2><p>Visitors choose <b>Yes</b> or <b>No</b> to data collection the first time they visit. <b>No</b> means no account: account buttons go grey. The choice is saved on each person's own device, so it isn't collected or counted here.</p><p class="muted">This device's choice: <b id="pt-cons"></b></p><div class="row"><button class="btn s" type="button" id="pt-cons-open">Change this device's choice</button><a href="terms.html" target="_blank" rel="noopener">Read the beta terms</a><a href="account.html#ths-datanote" target="_blank" rel="noopener">Data collection note</a></div>`)]];
+ const portal=document.createElement("div");portal.className="portal";
+ const side=document.createElement("nav");side.className="side";side.setAttribute("aria-label","Admin sections");
+ const main=document.createElement("div");main.className="pmain";
+ const grp=(title,items)=>{const g=document.createElement("div");g.className="grp";g.innerHTML=`<span>${title}</span>`;items.forEach(([id,ic,name])=>{const b=document.createElement("button");b.type="button";b.dataset.tab=id;b.setAttribute("aria-selected","false");b.innerHTML=`<span aria-hidden="true">${ic}</span>${esc(name)}`;g.appendChild(b);});side.appendChild(g);};
+ grp("Run the site",NEW.slice(0,2).map(n=>n.slice(0,3)).concat([["switches","🎚️","Beta switches"]]));
+ grp("People",NEW.slice(2,4).map(n=>n.slice(0,3)));
+ grp("Numbers & rules",NEW.slice(4,6).map(n=>n.slice(0,3)));
+ if(toolBtns.length){const g=document.createElement("div");g.className="grp";g.innerHTML="<span>Team tools</span>";toolBtns.forEach(b=>{const n=document.createElement("button");n.type="button";n.dataset.tab=b.dataset.tab;n.setAttribute("aria-selected","false");n.innerHTML=b.innerHTML;g.appendChild(n);});side.appendChild(g);}
+ NEW.forEach(n=>main.appendChild(n[3]));
+ oldPanels.forEach(p=>{p.hidden=true;main.appendChild(p);});
+ const ov=NEW[0][3];leftovers.forEach(x=>ov.appendChild(x));
+ NEW.slice(1).forEach(n=>n[3].hidden=true);
+ if(oldTabs)oldTabs.remove();
+ portal.append(side,main);c.innerHTML="";c.appendChild(portal);
+ side.querySelector('[data-tab="overview"]').setAttribute("aria-selected","true");
+ side.addEventListener("click",e=>{if(e.target.closest("[data-tab]"))scrollTo({top:0,behavior:"smooth"});});
+ ptStatus();ptPRs();ptMembers();ptFeedback();ptStats();ptConsent();}
+async function ptStatus(){const box=$("pt-stat");if(!box)return;const F=window.THSFeatures,acc=!!window.THS_ACCOUNTS_URL;
+ let rooms=false;try{const t=await (await fetch("js/rooms.js",{cache:"no-store"})).text();rooms=/ROOMS_URL\s*=\s*"https?:\/\//.test(t);}catch(e){}
+ let ev=null;try{const r=await fetch("https://lively-bread-7c0blhh-events.hbrandall11.workers.dev/api/events",{cache:"no-store"});ev=r.ok;}catch(e){ev=false;}
+ const off=F?F.list.filter(f=>F.live()[f.key]===false).map(f=>f.name):[];
+ const S=[[true,"Website","Live at theheroshift.com. Changes go live when Antony merges them."],
+  [true,"Beta switches",off.length?`${off.length} part${off.length>1?"s":""} off for everyone: ${off.join(", ")}`:"Every part is on for everyone."],
+  [acc,"Family accounts & members",acc?"Switched on.":"Built, switched off. Antony switches it on (Dad's list, section 1)."],
+  [!!ev,"Events & tickets",ev?"Events service is answering.":"Events service didn't answer from here (it may still work on the site)."],
+  [rooms,"Friends' rooms",rooms?"Switched on.":"Built, switched off (Dad's list, section 3)."],
+  [false,"Site stats","Not set up yet. See Site stats."]];
+ box.innerHTML=S.map(([on,t,d])=>`<div class="st2 ${on?"on":"off"}"><span class="lv">${on?"On":"Off"}</span><b>${esc(t)}</b><span class="muted">${esc(d)}</span></div>`).join("");}
+async function ptPRs(){const a=$("pt-prs"),b=$("pt-prs-mini");
+ try{const r=await fetch("https://api.github.com/repos/ErinM3/little-hero-health/pulls?state=open&per_page=30",{headers:{accept:"application/vnd.github+json"}});if(!r.ok)throw 0;
+  const L=(await r.json()).map(p=>({n:p.number,t:p.title,u:p.html_url,d:(p.created_at||"").slice(0,10),need:/needs antony/i.test(p.title)}));
+  const html=L.length?L.map(p=>`<a href="${esc(p.u)}" target="_blank" rel="noopener"><b>#${p.n} ${esc(p.t)}</b><span class="muted">Opened ${esc(p.d)}${p.need?" · waiting for Antony":""}</span></a>`).join(""):`<p class="muted">Nothing waiting. 🎉</p>`;
+  if(a)a.innerHTML=html;if(b)b.innerHTML=html;
+  const n=L.filter(p=>p.need).length,btn=document.querySelector('.side [data-tab="approvals"]');if(btn&&n)btn.insertAdjacentHTML("beforeend",`<span class="ct">${n}</span>`);}
+ catch(e){const m=`<p class="muted">Couldn't reach GitHub. <a href="https://github.com/ErinM3/little-hero-health/pulls" target="_blank" rel="noopener">Open pull requests on GitHub</a>.</p>`;if(a)a.innerHTML=m;if(b)b.innerHTML=m;}}
+async function ptMembers(){const box=$("pt-mem");if(!box)return;const u=(window.THS_ACCOUNTS_URL||"").replace(/\/$/,"");
+ if(!u){box.innerHTML=`<p>Family accounts are <b>switched off</b>, so there are no members yet. When Antony switches them on, members, admins, the sign-in history and the welcome-letter tool show up here.</p><p class="muted">Steps: accounts/HOW-TO-TURN-ON-ACCOUNTS.txt in the GitHub project (Dad's list, section 1).</p>`;return;}
+ let s="";try{const a=JSON.parse(localStorage.getItem("ths-acct-adult")||"null");s=a&&a.session||"";}catch(e){}
+ if(!s){box.innerHTML=`<p>Sign in with an admin account on <a href="account.html" target="_blank" rel="noopener">Family accounts</a>, then come back here.</p>`;return;}
+ box.innerHTML=`<p class="muted">Members admin, inside the portal. <a href="members.html" target="_blank" rel="noopener">Open it in its own tab</a>.</p><iframe class="pframe" src="members.html?embed=1" title="Members admin"></iframe>`;}
+function ptFeedback(){const K="ths-portal-feedback",g=()=>{try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}};
+ const ok=v=>/^https:\/\/(docs|forms)\.google\.com\//.test(v)||/^https:\/\/forms\.gle\//.test(v);
+ const draw=()=>{const v=g();["sheet","f1","f2"].forEach(k=>{const i=$("fb-"+k);if(i&&!i.value)i.value=v[k]||"";});
+  const L=[["sheet","📊 Open the answers sheet"],["f1","📝 Form 1: families"],["f2","📝 Form 2: public"]].filter(([k])=>v[k]);
+  $("fb-links").innerHTML=L.length?L.map(([k,t])=>`<a href="${esc(v[k])}" target="_blank" rel="noopener"><b>${t}</b><span class="muted">${esc(v[k]).slice(0,60)}…</span></a>`).join(""):`<p class="muted">No links yet. Build the forms with the script in The Hero Shift folder, then paste the links above.</p>`;};
+ $("fb-save").onclick=()=>{const v={};for(const k of ["sheet","f1","f2"]){const x=$("fb-"+k).value.trim();if(x&&!ok(x)){$("fb-m").textContent="Links must be Google Sheets or Google Forms links.";return;}if(x)v[k]=x;}
+  try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}$("fb-m").textContent="Saved on this device.";draw();};draw();}
+function ptStats(){const box=$("pt-stats");if(!box)return;
+ box.innerHTML=`<p>Site stats aren't switched on yet. The simplest choice is <b>Cloudflare Web Analytics</b>: free, no cookies, and it doesn't track people, so it suits a kids' site.</p>
+ <ol><li>Antony opens Cloudflare → Analytics &amp; Logs → Web Analytics → Add a site → theheroshift.com.</li><li>Cloudflare shows a short code snippet. Antony sends the token in it to Claude (it's not a secret: it's in every page).</li><li>Claude adds it as a [Needs Antony] pull request. Then visitors, top pages and countries appear in Cloudflare.</li></ol>
+ <p class="muted">Seeing the numbers inside this portal needs a private Cloudflare key, which must never go in this page. So the stats open in Cloudflare.</p>
+ <div class="row"><a class="btn s" href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener">Open Cloudflare Web Analytics ↗</a></div>`;}
+function ptConsent(){const b=$("pt-cons");if(!b)return;const C=window.THSConsent,v=C?C.data():null;b.textContent=!C?"Not live yet: the welcome box is waiting for Antony (pull request #28)":v==="yes"?"Yes":v==="no"?"No (accounts off on this device)":"Not chosen yet";
+ const o=$("pt-cons-open");if(o)o.onclick=()=>{if(window.THSConsent)window.THSConsent.open();else toast("The data choice box isn't on the live site yet.");};}
 /* ---------- Beta switches (preview on this device; save for everyone only when accounts are on) ---------- */
 function addSwitches(c){const F=window.THSFeatures;if(!F)return;
  const box=document.createElement("div");box.className="card";box.id="sw";box.dataset.panel="switches";
