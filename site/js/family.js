@@ -113,7 +113,7 @@ const css=`#thsf,.thsf-modal{position:fixed;inset:0;z-index:2147483000;display:g
 .thsf-banner button{border:0;background:#0A2A6B;color:#fff;border-radius:999px;font:800 .95rem "Baloo 2",system-ui;padding:8px 14px;cursor:pointer;min-height:40px}
 .thsf-chip{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);z-index:2147482000;background:#0A2A6B;color:#fff;border:2px solid #FFD21F;border-radius:999px;font:800 .85rem "Baloo 2",system-ui;padding:5px 12px;box-shadow:0 6px 16px rgba(0,0,0,.3)}`;
 function addCSS(){if(document.getElementById("thsf-css"))return;const s=document.createElement("style");s.id="thsf-css";s.textContent=css;document.head.appendChild(s)}
-let inertEls=[];function inert(){unInert();safe(()=>{inertEls=[...document.body.children].filter(e=>!(e.id==="thsf"||e.classList.contains("thsf-modal")||e.classList.contains("thsf-banner")||e.tagName==="SCRIPT"||e.tagName==="STYLE"));inertEls.forEach(e=>e.inert=true)})}
+let inertEls=[];function inert(){unInert();safe(()=>{inertEls=[...document.body.children].filter(e=>!(e.id==="thsf"||e.id==="ths-cbox"||e.classList.contains("thsf-modal")||e.classList.contains("thsf-banner")||e.tagName==="SCRIPT"||e.tagName==="STYLE"));inertEls.forEach(e=>e.inert=true)})}
 function unInert(){if(document.getElementById("thsf")||document.querySelector(".thsf-modal"))return;inertEls.forEach(e=>e.inert=false);inertEls=[]}
 function modalBox(){addCSS();const b=document.createElement("div");b.className="thsf-modal";document.body.appendChild(b);return b}
 function toast(t){if(!document.body)return;addCSS();const e=document.createElement("div");e.className="thsf-toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}
@@ -166,6 +166,8 @@ const api={area:AREA,
  _:{load,save,usage,saveU,newFamily,settingsChange,hash,pinOK,codeOf,parseCode,peerIdOf,loadPeer,peerOpts,GROUPS,DEF,merge,rnd,logIt,pushState,restart:()=>{stopPeer();startPeer()},relay,isLeader:()=>leader,conns:()=>[...conns].filter(c=>c.open&&c._ok).map(c=>c._name),stopPeer}};
 window.THSFamily=api;
 
-function boot(){try{if(!PORTAL){enforce();status({});const u=usage();u.last=Date.now();saveU(u)}if(load())startPeer();relay({t:"state?"})}catch(e){}}
+function boot(){/* Wait for the beta welcome box (js/consent.js) to be answered first, so the two boxes never stack. */
+if(!PORTAL&&window.THSConsent&&!window.THSConsent.data()){addEventListener("ths-consent",boot,{once:true});return;}
+try{if(!PORTAL){enforce();status({});const u=usage();u.last=Date.now();saveU(u)}if(load())startPeer();relay({t:"state?"})}catch(e){}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
