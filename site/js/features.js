@@ -46,7 +46,7 @@ const LIST=[
 ];
 const KEYS=LIST.map(f=>f[0]);
 /* Pages that can never be switched off, so nobody gets locked out. */
-const ALWAYS=["index","admin","account","members"];
+const ALWAYS=["index","admin","account","members","terms","privacy"];
 const P_KEY="ths-feat-preview",S_KEY="ths-feat-server";
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
 const wr=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch(e){}};
@@ -63,7 +63,7 @@ const pageKey=()=>{const f=LIST.find(f=>f[3][0]===page&&!f[4]);return f&&!ALWAYS
 
 /* Hide the page before it draws, if its part is off, so nothing flashes. */
 const css=document.createElement("style");css.id="ths-feat-css";
-css.textContent=`html.ths-off body>*:not(#lhbar):not(#ths-soon):not(#ths-prev):not(script):not(style){display:none!important}
+css.textContent=`html.ths-off body>*:not(#lhbar):not(#ths-soon):not(#ths-prev):not(#ths-legal):not(#ths-cbox):not(script):not(style){display:none!important}
 #ths-soon{max-width:560px;margin:8vh auto 40px;padding:30px 26px;background:#11449F;color:#fff;border:4px solid #FFD21F;border-radius:26px;text-align:center;display:grid;gap:12px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;box-sizing:border-box;width:calc(100% - 32px)}
 #ths-soon .b{font-size:3.4rem;line-height:1}#ths-soon h1{font:800 2rem/1.1 "Baloo 2",system-ui,sans-serif;color:#FFD21F;margin:0}#ths-soon p{margin:0;font-size:1.08rem}
 #ths-soon a{justify-self:center;border-radius:999px;padding:11px 20px;font:800 1rem "Baloo 2",system-ui,sans-serif;text-decoration:none;background:#FFD21F;color:#0A2A6B}
