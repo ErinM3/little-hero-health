@@ -7,7 +7,7 @@
 (()=>{
 const KEY="ths-consent",TERMS="beta-1";
 const page=((location.pathname.split("/").pop()||"index").replace(/\.html$/,"")||"index").toLowerCase();
-const SKIP=["admin","members","account","terms"]; /* no welcome box on grown-up tools, or on the pages it links to (they have the choice on them) */
+const SKIP=["admin","members","account","terms","privacy"]; /* no welcome box on grown-up tools, or on the pages it links to (they have the choice on them) */
 const rd=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}};
 const wr=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
 const data=()=>{const v=rd();return v&&(v.data==="yes"||v.data==="no")?v.data:null;};
@@ -77,7 +77,7 @@ function apply(){mark();const no=data()==="no";
    n.querySelectorAll("[data-cc]").forEach(b=>b.onclick=()=>{wr({terms:TERMS,data:b.dataset.cc,at:new Date().toISOString()});close();apply();dispatchEvent(new Event("ths-consent"));});}}
  /* Small footer on every page */
  if(!document.getElementById("ths-legal")){const f=document.createElement("footer");f.id="ths-legal";
-  f.innerHTML=`The Hero Shift <b>beta</b> · <a href="terms.html">Beta terms</a> · <button type="button">Data choices</button>`;
+  f.innerHTML=`© 2026 The Hero Shift. All rights reserved. · <b>Beta</b> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <button type="button">Data choices</button>`;
   f.querySelector("button").onclick=open;document.body.appendChild(f);}
 }
 /* A grey account button explains itself instead of opening */

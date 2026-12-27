@@ -46,7 +46,7 @@ const LIST=[
 ];
 const KEYS=LIST.map(f=>f[0]);
 /* Pages that can never be switched off, so nobody gets locked out. */
-const ALWAYS=["index","admin","account","members","terms"];
+const ALWAYS=["index","admin","account","members","terms","privacy"];
 const P_KEY="ths-feat-preview",S_KEY="ths-feat-server";
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
 const wr=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch(e){}};
